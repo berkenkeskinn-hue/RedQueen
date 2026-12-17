@@ -272,3 +272,27 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 179. Küçük güvenli odaların tanınması: Hepsi (kapıda yeşil acil ışık, hayatta kalanların boyayla çizdiği işaret, mini haritada simge)
 180. Kovalanırken: Çatışmada giriş yok; yakında enfekte varken kapı açılmaz, önce onları atlatmak gerekir
 181. Kat başına güvenli bölge: 2 (grup sığınağı + 1 küçük oda)
+
+## Ek karar: Tesisin ölçeği
+- Tesis çok büyük olacak: yeraltında bir şehir gibi.
+182. Şehrin yapısı: Yatay şehir (tek seviyede devasa bir yeraltı mağarası, semtler tünellerle bağlı)
+183. İlerleme: Açık dünya (kart ve anahtar buldukça her yere serbestçe gidilebilir)
+184. Ulaşım: Asansörler, Yeraltı treni / tramvay (çalıştırmak için elektrik gerekir), Hızlı seyahat (güvenli bölgeler arası)
+185. Kentsel alanlar: Merkez meydan / çarşı, Konut bloğu (personelin aileleriyle yaşadığı apartmanlar)
+186. Kat mı semt mi: Semtler (kat yok). 9+ semt yan yana; asansör sadece yüzeyden iniş ve bazı binaların içinde.
+   → Önceki cevaplardaki "kat" ifadeleri "semt" olarak okunmalı: her semtte bir hayatta kalan grubu (154), her semtte 2 güvenli bölge (181), 9+ semt (81).
+187. Hikâye akışı: Ana yol + serbest gezinti (ana hikâye sıralı, açılan semtlerde serbestçe dolaşılır)
+188. Nüfus: 1.000 civarı (personel + aileleri + denekler)
+189. Merkez meydan: Hepsi (tüm semtleri bağlayan enfekte dolu kavşak + salgının ilk kaosunun yaşandığı yer + merkez tren istasyonu)
+
+Semt listesi (önceki alan seçimlerinden, 10 semt):
+1. Yüzey ve giriş (dağ yolu, giriş binası, iniş asansörü)
+2. Merkez meydan / çarşı / tren istasyonu
+3. Konut bloğu
+4. Yaşam alanları (yatakhaneler, yemekhane, spor salonu)
+5. Güvenlik semti (kamera odası, cephanelik, hücreler)
+6. Laboratuvarlar
+7. Denek kafesleri
+8. Bakım ve enerji
+9. Hastane / revir
+10. Ana bilgisayar ve yönetim
