@@ -87,24 +87,24 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 52. Takipçi düşman: Hayır, her düşman kendi bölümünde kalır
 
 ## Bölüm 14: Ara boss'lar ve Hasta Sıfır
-53. Hasta Sıfır kimdi: Karakterin tanıdığı biri
+53. Hasta Sıfır kimdi: ~~Karakterin tanıdığı biri~~ → yeniden belirlenecek (Nathan onu tanımıyor)
 54. Ara boss: Baş araştırmacı (kendine virüs enjekte etmiş proje lideri)
 55. Hasta Sıfır'ın bilinci: Yarı bilinçli (anlar arasında insan, sonra öfke ele geçiriyor)
 56. Diğer enfektelerle bağı: Bağlantı yok, o da yalnız bir avcı
 
 ## Bölüm 15: Hasta Sıfır'ın kimliği
-57. Hasta Sıfır kim: Karakterin ailesinden biri
+57. Hasta Sıfır kim: ~~Karakterin ailesinden biri~~ → DÜZELTME: Hasta Sıfır, Nathan'ın aile üyesi DEĞİL
 58. Ne zaman öğreniyor: Final anında, yüzleştiğinde yüzünü tanıyor
 59. Kurtaramadığı takım ile bağlantı: Dolaylı (aynı şirket ve CIA bağlantısı var ama başka yerde geçti)
 60. İntikam saldırısı ile bağlantı: Hayır, ayrı bir olay
 
 ## Bölüm 16: Hasta Sıfır'ın sırrı
-61. Ailesinden kim: Karakterin tanımadığı bir aile üyesi
+61. Nathan onu tanıyor mu: Tanımıyor (aile üyesi değil)
 62. Tesise nasıl düştü: (cevaplanmadı, açık)
 63. CIA bu bağı biliyor muydu: (cevaplanmadı, açık)
 64. Yenildikten sonra: Kaçar (devam oyununa kapı açık)
 
-> Not: 58'de "final anında yüzünü tanıyor" seçildi, 61'de ise karakter bu kişiyi tanımıyor. Final anındaki fark ediş yüz yerine başka bir şeyle (belge, kolye, isim, DNA kaydı vb.) olabilir. Sonra netleştirilecek.
+> Not: Hasta Sıfır'ın Nathan'ın ailesinden biri olmadığı netleşti. Hasta Sıfır'ın kim olduğu ve finalde ortaya çıkan sırrın ne olduğu yeniden belirlenecek.
 
 ## Bölüm 17: Ton ve anlatım
 65. Final anında bağı fark ediş: Hasta Sıfır yarı bilinçli bir anında söylüyor
@@ -161,8 +161,7 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 100. Oyunun adı: Black Montana
 
 ## Açık kalan sorular
-- 62. Hasta Sıfır (karakterin tanımadığı aile üyesi) tesise nasıl düştü?
-- 63. CIA bu aile bağını biliyor muydu?
+- (Şu an açık soru yok)
 
 ## Ek karar: Nathan'ın iç sesi
 - Oyun sırasında Nathan bazen kendi kendine konuşuyor: yaşanan olay, içinde bulunduğu durum ve eski günler hakkında.
@@ -171,3 +170,8 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 102. Ne zaman konuşuyor: Önemli bir şey bulunca, çatışmadan sonra, yeni bir alana girince, canı azalınca / enfeksiyon artınca
 103. Hatırladığı eski günler: Kaybettiği takım, ailesi, askerlik yılları, tanık koruma hayatı
 104. Ton: Hüzünlü ve yorgun, kısa cümleler
+
+## Hasta Sıfır (düzeltilmiş)
+105. Dönüşmeden önce: Bir CIA ajanı (projeyi denetlemeye gelmiş; CIA'nın sakladığı gerçek)
+106. Finaldeki açıklama: CIA'nın istediği "numune" bir tüp değil, Hasta Sıfır'ın kendisi
+107. Nathan ile bağ: Asker kökenli olduğu için Nathan'a kaybettiği takımı hatırlatıyor
