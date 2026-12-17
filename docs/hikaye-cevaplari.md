@@ -163,3 +163,7 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 ## Açık kalan sorular
 - 62. Hasta Sıfır (karakterin tanımadığı aile üyesi) tesise nasıl düştü?
 - 63. CIA bu aile bağını biliyor muydu?
+
+## Ek karar: Nathan'ın iç sesi
+- Oyun sırasında Nathan bazen kendi kendine konuşuyor: yaşanan olay, içinde bulunduğu durum ve eski günler hakkında.
+- Bu, 67. sorudaki "çok az konuşma" kararını tamamlıyor: başkalarıyla az ve kısa konuşuyor, ama yalnızken ara sıra kendi kendine konuşuyor.
