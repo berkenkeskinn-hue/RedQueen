@@ -255,7 +255,7 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 
 ## Satıcılar
 166. Satıcılar: Hepsi (her grubun satıcısı, tesisin kredili otomatları ve katlar arasında dolaşan gizemli bir gezgin tüccar)
-167. Satılanlar: Mermi ve özel mermi, İyileştirme (sargı, ilk yardım kiti, pil), Silah ve eklenti (dürbün, susturucu, hurda), Çanta ve bilgi (büyük çanta, kat haritası, şifre ipucu)
+167. Satılanlar: Mermi ve özel mermi, İyileştirme (sargı, ilk yardım kiti, pil), Silah ve eklenti (dürbün, susturucu, hurda), Bilgi (kat haritası, şifre ipucu) — DÜZELTME: satıcılar çanta SATMAZ, çanta sadece bulunarak büyür (bkz. 109)
 168. Aşı satışı: Hayır, aşı sadece laboratuvarlarda bulunur
 169. Pazarlık: Seçmeli diyalogla indirim istenebilir; başarısız olursa fiyat artar
 170. Gezgin tüccar: Gizemli bir yabancı (kimse onu tanımıyor, enfekteler ona dokunmuyor gibi)
