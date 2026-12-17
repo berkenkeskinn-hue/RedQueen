@@ -167,3 +167,7 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 ## Ek karar: Nathan'ın iç sesi
 - Oyun sırasında Nathan bazen kendi kendine konuşuyor: yaşanan olay, içinde bulunduğu durum ve eski günler hakkında.
 - Bu, 67. sorudaki "çok az konuşma" kararını tamamlıyor: başkalarıyla az ve kısa konuşuyor, ama yalnızken ara sıra kendi kendine konuşuyor.
+101. Sunum: Karakterin kafasının üstünde kısa konuşma balonu
+102. Ne zaman konuşuyor: Önemli bir şey bulunca, çatışmadan sonra, yeni bir alana girince, canı azalınca / enfeksiyon artınca
+103. Hatırladığı eski günler: Kaybettiği takım, ailesi, askerlik yılları, tanık koruma hayatı
+104. Ton: Hüzünlü ve yorgun, kısa cümleler
