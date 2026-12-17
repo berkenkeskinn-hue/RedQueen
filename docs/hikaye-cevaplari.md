@@ -206,3 +206,14 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
    - Hasta Sıfır'ın izleri (CIA ajanının kişisel eşyaları, finalden önce gerçeğe dair ipuçları)
    - Ironwood rozetleri (projenin gizli birimlerine ait rozetler)
 128. Koleksiyon ödülü: Ek hikâye (kilitli belgeler, ses kayıtları ya da sahneler açılıyor)
+
+## Grafik
+129. Teknik yapı: Gerçek 3D, sabit izometrik kamera
+130. Görsel kaynağı: Lisansı uygun hazır ücretsiz model ve doku paketleri
+131. Kamera mesafesi: Orta (oda büyüklüğünde alan görünür)
+132. Kamera dönüşü: Sabit açı
+133. Karanlık ve ışık: Kata göre değişir (elektriği olan katlar aydınlık, olmayanlar zifiri karanlık)
+134. Işık efektleri: Titreyen floresanlar, Kırmızı alarm ışıkları, Namlu ateşi ışığı, Gerçek zamanlı gölgeler
+135. Kan ve hasar efektleri: Kalıcı kan izleri, Parçalanma, Yanık efekti, Cesetler kalıyor
+136. Ekran efektleri: Hiçbiri (kırmızı kenar, bulanıklık, sarsıntı, film greni yok)
+137. Kamera açısı (açıklamadan sonra teyit edildi): İzometrik, yaklaşık 45 derece çapraz açı; karakter ve duvarlar 3 boyutlu görünür. Önü kapatan duvarlar yarı saydam yapılacak.
