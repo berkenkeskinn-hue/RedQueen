@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Black Montana</title>
+<meta name="claude:search" content="Black Montana is a dark, izometric 3D survival shooter played on a phone with touch controls. You play a lone soldier entering a sealed underground research facility in snowy Montana, fighting fast enraged infected, searching rooms for supplies and documents, and restoring power to reach the elevator. Military-style green terminal menus, flashlight darkness and falling snow; a zombie survival horror game demo.">
+<meta name="theme-color" content="#07090a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--g:#7dff9a;--gd:#2f8a49;--ink:#d7e3da;--bg:#07090a;--red:#d8312b;--btn:64px;
+  --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.45 'Barlow Condensed',system-ui,sans-serif;
+  user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+#view{position:fixed;inset:0}
+#view canvas{display:block;width:100%;height:100%}
+.hidden{display:none!important}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none}
+#stats{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st));width:min(34vw,230px)}
+.bar{height:12px;background:#0008;border:1px solid #ffffff30;margin:3px 0 7px;position:relative}
+.bar i{position:absolute;inset:0;transform-origin:left;transition:transform .2s}
+#hpBar i{background:linear-gradient(#e2433b,#9c1b16)}
+#infBar i{background:linear-gradient(#7dff9a,#2a9a4a)}
+.lbl{font:13px 'Share Tech Mono',monospace;color:#cfd8d2;display:flex;justify-content:space-between;text-shadow:0 1px 2px #000}
+#meta{font:13px 'Share Tech Mono',monospace;color:#cfd8d2;display:flex;gap:12px;text-shadow:0 1px 2px #000}
+#minimap{position:absolute;right:calc(12px + var(--sr));top:calc(10px + var(--st));width:118px;height:118px;border:1px solid #7dff9a55;background:#000a;border-radius:4px}
+#menuBtn{pointer-events:auto;position:absolute;right:calc(138px + var(--sr));top:calc(10px + var(--st));width:48px;height:48px;border-radius:6px;
+  border:1px solid #7dff9a66;background:#06140bcc;color:var(--g);font-size:22px}
+#toasts{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.toast{font:14px 'Share Tech Mono',monospace;background:#06140be6;border:1px solid #7dff9a55;color:var(--g);padding:5px 12px;border-radius:4px;animation:tin 2.6s forwards}
+@keyframes tin{0%{opacity:0;transform:translateY(-6px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+.bubble{position:absolute;transform:translate(-50%,-100%);max-width:min(60vw,320px);background:#f1efe8;color:#141414;font:600 15px/1.25 'Barlow Condensed',sans-serif;
+  padding:6px 10px;border-radius:10px;box-shadow:0 2px 8px #0008;text-align:center;transition:opacity .4s}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f1efe8}
+.bubble.mutter{background:#2b2b2bdd;color:#b9c2bb;font-style:italic;font-weight:500;font-size:13px}
+.bubble.mutter::after{border-top-color:#2b2b2bdd}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000a 100%)}
+
+/* kontroller */
+#controls{position:fixed;inset:0;pointer-events:none}
+#joyZone{position:absolute;left:0;bottom:0;width:45%;height:70%;pointer-events:auto}
+#joyBase{position:absolute;left:calc(40px + var(--sl));bottom:calc(30px + var(--sb));width:120px;height:120px;border-radius:50%;border:2px solid #ffffff40;background:#ffffff10}
+#joyBase.active{bottom:auto;margin:-60px 0 0 -60px;border-color:#ffffff70}
+#joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:#ffffff55;border:2px solid #ffffff80}
+.cbtn{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid #ffffff55;background:#0b0f10b0;color:#e8efe9;
+  display:grid;place-items:center;text-align:center;font:700 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+.cbtn:active,.cbtn.active{background:#2a3b30d0;border-color:var(--g)}
+#fireBtn{right:calc(28px + var(--sr));bottom:calc(26px + var(--sb));width:calc(var(--btn)*1.6);height:calc(var(--btn)*1.6);border-color:#e2433b99;background:#2a0b0bb5;font-size:15px}
+#fireBtn.active{background:#5a1612d0;border-color:#ff6a5f}
+#fireBtn b{display:block;font:20px 'Share Tech Mono',monospace;margin-top:2px}
+#reloadBtn{right:calc(28px + var(--btn)*1.6 + 18px + var(--sr));bottom:calc(20px + var(--sb));width:var(--btn);height:var(--btn)}
+#swapBtn{right:calc(40px + var(--btn)*1.6 + var(--sr));bottom:calc(26px + var(--btn)*1.6 + 6px + var(--sb));width:var(--btn);height:var(--btn)}
+#lightBtn{right:calc(20px + var(--sr));bottom:calc(26px + var(--btn)*1.6 + 14px + var(--sb));width:calc(var(--btn)*.85);height:calc(var(--btn)*.85)}
+#actBtn{right:calc(28px + var(--btn)*2.6 + 34px + var(--sr));bottom:calc(30px + var(--btn) + 10px + var(--sb));border-radius:10px;width:auto;height:auto;min-height:48px;
+  padding:8px 14px;max-width:40vw;font-size:16px;border-color:var(--g);background:#06140be6;color:var(--g)}
+#actBtn.locked{border-color:#e2433b;color:#ff8a80;background:#1a0606e6}
+.qslot{position:absolute;pointer-events:auto;width:52px;height:52px;border-radius:8px;border:1px solid #ffffff50;background:#0b0f10b0;bottom:calc(14px + var(--sb));
+  display:grid;place-items:center;font-size:22px;color:#e8efe9}
+.qslot small{position:absolute;right:4px;bottom:2px;font:11px 'Share Tech Mono',monospace;color:#9fb}
+#quick0{left:calc(47% + var(--sl))}#quick1{left:calc(47% + 60px + var(--sl))}
+
+/* ekranlar (askeri cihaz tarzı) */
+.screen{position:fixed;inset:0;display:grid;place-items:center;background:#000c;z-index:40;padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl))}
+.dev{width:min(720px,100%);max-height:100%;overflow:auto;background:#050c07;border:1px solid #2f8a49;border-radius:8px;box-shadow:0 0 0 4px #0d1a11,0 0 40px #7dff9a22 inset;
+  color:var(--g);font:15px/1.5 'Share Tech Mono',monospace;padding:16px 18px;touch-action:pan-y}
+.dev h2{font:700 24px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.04em;margin:0 0 10px;color:#a6ffbb}
+.dev p,.dev pre{margin:0 0 10px;white-space:pre-wrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dbtn{min-height:44px;padding:8px 14px;border:1px solid var(--gd);background:#0a1f12;color:var(--g);border-radius:4px;font:15px 'Share Tech Mono',monospace;cursor:pointer}
+.dbtn:focus-visible{outline:2px solid var(--g)}
+.dbtn.primary{background:#1d5a33;color:#eaffef;border-color:var(--g)}
+.dbtn[disabled]{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cell{aspect-ratio:1;border:1px solid #2f8a4999;background:#0a160e;border-radius:4px;display:grid;place-items:center;font-size:26px;position:relative;cursor:pointer}
+.cell.sel{border-color:var(--g);box-shadow:0 0 0 2px #7dff9a55 inset}
+.cell small{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:10px;color:#9fd8ad;line-height:1.1;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs .dbtn.on{background:#1d5a33;color:#fff}
+.list button{display:block;width:100%;text-align:left;margin:0 0 6px}
+.keys li{margin:0 0 4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}
+.pad .dbtn{height:56px;font-size:20px}
+.codeout{font-size:34px;letter-spacing:.4em;text-align:center;margin:6px 0 12px;min-height:44px}
+.choice{display:block;width:100%;text-align:left;margin:6px 0}
+.speaker{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.portrait{width:56px;height:56px;border-radius:4px;background:repeating-linear-gradient(0deg,#0f2a18 0 2px,#08170d 2px 4px);border:1px solid var(--gd);display:grid;place-items:center;font-size:24px}
+
+/* ana menü */
+#menu{position:fixed;inset:0;z-index:30;overflow:hidden;background:#030405}
+#corridor{position:absolute;inset:0;width:100%;height:100%}
+.fl{animation:flick 4.3s infinite steps(1)}
+.fl2{animation:flick 2.7s infinite steps(1) .6s}
+@keyframes flick{0%,7%,9%,61%,63%,100%{opacity:1}8%,62%{opacity:.12}64%{opacity:.5}}
+#menuInner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 calc(6vw + var(--sl));gap:6px}
+#menu h1{margin:0;font:700 clamp(40px,8vw,72px)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#eef3ef;text-shadow:0 2px 0 #5a0d0b,0 0 30px #000}
+#menu .sub{font:16px 'Share Tech Mono',monospace;color:#8fbf9c;margin:0 0 18px;letter-spacing:.2em}
+.mbtn{display:block;width:min(300px,70vw);text-align:left;padding:9px 14px;margin:3px 0;background:#000000a0;border:1px solid #ffffff25;border-left:3px solid var(--g);
+  color:#e7efe9;font:600 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em;cursor:pointer;min-height:44px}
+.mbtn:hover,.mbtn:focus-visible{background:#0d2416d0;outline:none}
+#ver{position:absolute;right:calc(12px + var(--sr));bottom:calc(8px + var(--sb));font:12px 'Share Tech Mono',monospace;color:#5d7a66}
+#death{background:#000e}
+#death h2{font:700 54px 'Barlow Condensed',sans-serif;color:#d8312b;letter-spacing:.1em;margin:0 0 6px;text-align:center}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#030405;z-index:50;font:16px 'Share Tech Mono',monospace;color:#7dff9a}
+@media (orientation:portrait){#quick0{left:calc(16px + var(--sl));bottom:calc(170px + var(--sb))}#quick1{left:calc(76px + var(--sl));bottom:calc(170px + var(--sb))}}
+@media (max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.fl,.fl2{animation:none}.toast{animation:none}}
+@media (max-height:420px){#stats{width:min(30vw,200px)}.bar{height:9px;margin:2px 0 5px}#minimap{width:96px;height:96px}#menuBtn{right:calc(116px + var(--sr))}}
+</style>
+</head>
+<body>
+<div id="loading">BLACK MONTANA — yükleniyor…</div>
+<div id="view"></div>
+
+<div id="hud" class="hidden">
+  <div id="vignette"></div>
+  <div id="stats">
+    <div class="lbl"><span id="hpLbl">CAN</span><span id="hpNum">100</span></div>
+    <div class="bar" id="hpBar"><i></i></div>
+    <div class="lbl"><span id="infLbl">ENFEKSİYON</span><span id="infNum">0</span></div>
+    <div class="bar" id="infBar"><i></i></div>
+    <div id="meta"><span id="credits">NK 0</span><span id="battery">FENER 100%</span></div>
+  </div>
+  <canvas id="minimap" width="236" height="236"></canvas>
+  <button id="menuBtn" aria-label="Menü">≡</button>
+  <div id="toasts"></div>
+  <div id="bubbles"></div>
+</div>
+
+<div id="controls" class="hidden">
+  <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <button class="cbtn" id="fireBtn"><span><span id="fireLbl">ATEŞ</span><b id="ammo">8/16</b></span></button>
+  <button class="cbtn" id="reloadBtn">DOLDUR</button>
+  <button class="cbtn" id="swapBtn">SİLAH</button>
+  <button class="cbtn" id="lightBtn">FENER</button>
+  <button class="cbtn hidden" id="actBtn">—</button>
+  <button class="qslot" id="quick0"></button>
+  <button class="qslot" id="quick1"></button>
+</div>
+
+<div id="menu">
+  <svg id="corridor" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2e2c"/><stop offset="1" stop-color="#0a0b0b"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="end" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a0a08" stop-opacity=".9"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="900" fill="#050606"/>
+    <polygon points="0,0 1600,0 1000,330 600,330" fill="#101212"/>
+    <polygon points="0,900 1600,900 1000,560 600,560" fill="url(#fl)"/>
+    <polygon points="0,0 600,330 600,560 0,900" fill="#151817"/>
+    <polygon points="1600,0 1000,330 1000,560 1600,900" fill="#121514"/>
+    <rect x="600" y="330" width="400" height="230" fill="#020202"/>
+    <ellipse cx="800" cy="450" rx="210" ry="120" fill="url(#end)"/>
+    <g class="fl"><polygon points="560,40 1040,40 980,90 620,90" fill="#dfeeff" opacity=".85"/><ellipse cx="800" cy="200" rx="520" ry="260" fill="url(#glow)"/></g>
+    <g class="fl2"><polygon points="700,250 900,250 880,270 720,270" fill="#dfeeff" opacity=".7"/></g>
+    <g opacity=".85"><path d="M760 560 q40 -12 90 4 t110 -2 l60 120 q-160 30 -300 10z" fill="#3a0504"/></g>
+    <g fill="#000"><ellipse cx="812" cy="520" rx="15" ry="6"/><rect x="802" y="455" width="20" height="62" rx="8"/><circle cx="812" cy="444" r="11"/>
+      <path d="M804 470 l-22 26 l6 4 l20 -22z"/><path d="M820 470 l18 28 l6 -3 l-17 -27z"/></g>
+    <g stroke="#ffffff10" stroke-width="2"><line x1="0" y1="450" x2="600" y2="450"/><line x1="1000" y1="450" x2="1600" y2="450"/></g>
+    <text x="250" y="520" fill="#7dff9a22" font-family="Share Tech Mono" font-size="34" transform="skewY(14)">IRONWOOD-B2</text>
+  </svg>
+  <div id="menuInner">
+    <h1>BLACK MONTANA</h1>
+    <div class="sub">PROJECT IRONWOOD</div>
+    <button class="mbtn" id="mContinue">Devam Et</button>
+    <button class="mbtn" id="mNew">Yeni Oyun</button>
+    <button class="mbtn" id="mSettings">Ayarlar</button>
+    <button class="mbtn" id="mArchive">Arşiv / Koleksiyon</button>
+    <button class="mbtn" id="mCredits">Yapımcılar</button>
+  </div>
+  <div id="ver">v0.1 — Semt 1</div>
+</div>
+
+<div id="modal" class="screen hidden"><div class="dev" id="modalBox"></div></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
