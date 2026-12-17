@@ -200,4 +200,9 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 124. Görev eşyaları: Renkli anahtar kartları, Personel kimlik kartları, Sigorta / jeneratör parçası, Fiziksel anahtarlar
 125. Görev eşyalarının yeri: Çantada yer kaplamaz, ayrı anahtarlık bölümü
 126. El feneri: Pilli el feneri (pil biter, pil bulmak gerekir)
-127. Koleksiyon: Denek künyeleri (kayıp insanların isim etiketleri; hepsi toplanınca hikâyeleri açılıyor)
+127. Koleksiyon (tekrar soruldu, güncellendi): 
+   - Denek künyeleri (kayıp insanların isim etiketleri)
+   - Takım hatıraları (Nathan'ın eski takımına ait eşyalar, anılarını tetikliyor)
+   - Hasta Sıfır'ın izleri (CIA ajanının kişisel eşyaları, finalden önce gerçeğe dair ipuçları)
+   - Ironwood rozetleri (projenin gizli birimlerine ait rozetler)
+128. Koleksiyon ödülü: Ek hikâye (kilitli belgeler, ses kayıtları ya da sahneler açılıyor)
