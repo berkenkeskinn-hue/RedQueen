@@ -175,3 +175,29 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 105. Dönüşmeden önce: Bir CIA ajanı (projeyi denetlemeye gelmiş; CIA'nın sakladığı gerçek)
 106. Finaldeki açıklama: CIA'nın istediği "numune" bir tüp değil, Hasta Sıfır'ın kendisi
 107. Nathan ile bağ: Asker kökenli olduğu için Nathan'a kaybettiği takımı hatırlatıyor
+
+## Envanter ve loot
+108. Çanta sistemi: Kare kutucuklar (her eşya bir kutu kaplar)
+109. Çanta büyütme: Evet, daha büyük çantalar / cepler bularak
+110. Depo: Sadece otomatik kayıt noktalarındaki dolapta
+111. Silah ve mermi: Çantada yer kaplamıyor (ayrı tutuluyor), çanta diğer eşyalar için
+112. İyileştirme eşyaları: Sargı bezi (az can, kanamayı durdurur), İlk yardım kiti (çok can, nadir)
+113. Aşı dozları: Sadece laboratuvarlarda, nadir ve çok kıymetli
+114. Düşmandan loot: Sadece üzerinde eşya taşıyan personel / güvenlik düşürür, hayvanlar düşürmez
+115. Eşya bulma: Aranabilir objeler (dolap, çekmece, masa, ceset)
+116. Silah geliştirme parçaları: İkisi birden (hazır eklentiler: dürbün, susturucu, büyük şarjör; seviye yükseltme hurdayla)
+117. Geliştirme yeri: Her yerde, çantadan istenen an
+118. Craft: Hayır, her şey bulunarak elde ediliyor
+119. Mermiler: Her silahın kendi mermisi + nadir özel mermiler (zırh delici gibi)
+
+## Dosyalar ve belgeler
+120. Saklama: Ayrı bir arşiv menüsü (çantada yer kaplamaz, tekrar okunabilir)
+121. Belge türleri: Kişisel günlükler, Deney raporları, E-postalar / yazışmalar (Northline–CIA), Fotoğraflar
+122. Ses kayıtları: Hem yerde bulunan kayıt cihazları hem bilgisayar terminalleri
+123. Oynanışa etkisi: Evet, ipucu veriyor (şifreler, kasa kodları, gizli oda yerleri)
+
+## Görev eşyaları ve diğerleri
+124. Görev eşyaları: Renkli anahtar kartları, Personel kimlik kartları, Sigorta / jeneratör parçası, Fiziksel anahtarlar
+125. Görev eşyalarının yeri: Çantada yer kaplamaz, ayrı anahtarlık bölümü
+126. El feneri: Pilli el feneri (pil biter, pil bulmak gerekir)
+127. Koleksiyon: Denek künyeleri (kayıp insanların isim etiketleri; hepsi toplanınca hikâyeleri açılıyor)
