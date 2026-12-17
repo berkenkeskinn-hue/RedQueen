@@ -1,68 +1,179 @@
-// Haritadan 3D sahneyi kurar: zemin, duvarlar, kapılar, eşyalar, ışıklar, kar.
+// Haritadan 3D sahneyi kurar: dokulu zemin, beton duvarlar, kapılar, gerçek eşyalar, ışıklar, kar.
 import * as THREE from 'three';
-import { MAP, TILE, PROPS, SEARCH, INTERACT, LOCKS } from './data.js';
+import { MAP, TILE, PROPS, SEARCH, LOCKS } from './data.js';
+import { A, tex } from './assets.js';
+import { makeCorpse } from './chars.js';
 
 export const W = MAP[0].length, H = MAP.length;
 export const tileAt = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 'R' : MAP[y][x];
 const SOLID = new Set(['#', 'R', 'F']);
 
+// tekrarlanabilir rastgele
+let seed = 1234567;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// Yolun merkez çizgisi (dış alan, x metre)
+const roadX = z => 30 + Math.sin(z * 0.11) * 1.2;
+
 export function buildWorld(scene, quality) {
+  seed = 1234567;
+  const hi = quality === 'high';
   const world = { doors: new Map(), walls: [], lights: {}, props: [], snow: null, searchMeshes: new Map() };
 
   // --- Malzemeler
+  const fadeOf = m => { const f = m.clone(); f.transparent = true; f.opacity = 0.16; f.depthWrite = false; return f; };
+  const wallSide = new THREE.MeshStandardMaterial({ map: tex('concrete_wall_008_Diffuse'), normalMap: tex('concrete_wall_008_nor_gl'), roughnessMap: tex('concrete_wall_008_Rough'), color: 0x8a9096 });
+  const wallTop = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.9 });
+  const snowTop = new THREE.MeshStandardMaterial({ color: 0xd7dde4, roughness: 0.95 });
+  const wallArr = [wallSide, wallSide, wallTop, wallTop, wallSide, wallSide];
+  const wallArrSnow = [wallSide, wallSide, snowTop, wallTop, wallSide, wallSide];
+  const wallFade = wallArr.map(fadeOf), wallFadeSnow = wallArrSnow.map(fadeOf);
   const mat = {
-    snow: new THREE.MeshStandardMaterial({ color: 0xdfe7ee, roughness: 0.95 }),
-    road: new THREE.MeshStandardMaterial({ color: 0x5b6168, roughness: 0.9 }),
-    floor: new THREE.MeshStandardMaterial({ color: 0x3a3c3c, roughness: 0.85 }),
-    safe: new THREE.MeshStandardMaterial({ color: 0x343d36, roughness: 0.85 }),
-    elev: new THREE.MeshStandardMaterial({ color: 0x4a4436, roughness: 0.6, metalness: 0.5 }),
-    wall: new THREE.MeshStandardMaterial({ color: 0x6d6f6a, roughness: 0.9 }),
-    wallFade: new THREE.MeshStandardMaterial({ color: 0x6d6f6a, roughness: 0.9, transparent: true, opacity: 0.18, depthWrite: false }),
-    rock: new THREE.MeshStandardMaterial({ color: 0x3c3f44, roughness: 1 }),
-    snowBank: new THREE.MeshStandardMaterial({ color: 0xb9c4ce, roughness: 1 }),
-    fence: new THREE.MeshStandardMaterial({ color: 0x777b80, roughness: 0.6, metalness: 0.6 }),
-    door: new THREE.MeshStandardMaterial({ color: 0x4f5a5e, roughness: 0.6, metalness: 0.4 }),
+    wall: wallArr, wallFade,
+    metal: new THREE.MeshStandardMaterial({ color: 0x4c5256, roughness: 0.45, metalness: 0.7, roughnessMap: tex('concrete_wall_006_Rough') }),
+    door: new THREE.MeshStandardMaterial({ color: 0x4f5a5e, roughness: 0.5, metalness: 0.6, roughnessMap: tex('concrete_wall_008_Rough') }),
     lockedDoor: new THREE.MeshStandardMaterial({ color: 0x6a2b2b, roughness: 0.5, metalness: 0.5 }),
-    wood: new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 0.8 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0x55595c, roughness: 0.5, metalness: 0.6 }),
-    rust: new THREE.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.9, metalness: 0.3 }),
-    truck: new THREE.MeshStandardMaterial({ color: 0x2f3a33, roughness: 0.7, metalness: 0.3 }),
-    cloth: new THREE.MeshStandardMaterial({ color: 0x7a7f73, roughness: 1 }),
-    blood: new THREE.MeshStandardMaterial({ color: 0x3a0404, roughness: 0.4 }),
-    lamp: new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0x000000 }),
+    elev: new THREE.MeshStandardMaterial({ color: 0x4a4436, roughness: 0.55, metalness: 0.6 }),
+    snowCap: new THREE.MeshStandardMaterial({ color: 0xc4ccd6, roughness: 0.95 }),
     green: new THREE.MeshStandardMaterial({ color: 0x113311, emissive: 0x22ff55, emissiveIntensity: 1.5 }),
     redLamp: new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0x000000 })
   };
   world.mat = mat;
 
-  // --- Zemin: büyük kar düzlemi + iç zemin karoları
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(W * TILE + 40, H * TILE + 40), mat.snow);
+  // --- Model yardımcıları
+  const shadow = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = hi; m.receiveShadow = true; } }); return o; };
+  // modeli zemine oturtup verilen taban ölçüsüne sığdırır
+  function fit(name, cx, cz, w, d, opt = {}) {
+    const src = A.glb[name];
+    const o = src.clone(true);
+    const holder = new THREE.Group();
+    holder.add(o);
+    const b = new THREE.Box3().setFromObject(o);
+    const sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    o.position.set(-c.x, -b.min.y, -c.z);
+    const sx = w / sz.x, sz2 = d / sz.z;
+    if (opt.uniform !== false && !opt.stretch) { const s = Math.min(sx, sz2); holder.scale.setScalar(s); }
+    else holder.scale.set(sx, opt.h ? opt.h / sz.y : (sx + sz2) / 2, sz2);
+    holder.position.set(cx, opt.y || 0, cz);
+    holder.rotation.y = opt.ry || 0;
+    scene.add(shadow(holder));
+    if (opt.snow) snowCap(holder, opt.snow);
+    return holder;
+  }
+  function place(name, x, z, ry = 0, s = 1, y = 0) {
+    const o = shadow(A.glb[name].clone(true));
+    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+    scene.add(o);
+    return o;
+  }
+  function snowCap(o, k = 0.8) {
+    o.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(o), sz = b.getSize(new THREE.Vector3());
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(sz.x * k, 0.04, sz.z * k), mat.snowCap);
+    cap.position.set((b.min.x + b.max.x) / 2, b.max.y + 0.01, (b.min.z + b.max.z) / 2);
+    cap.receiveShadow = true;
+    scene.add(cap);
+  }
+  // aynı modeli çok kez çizmek için örnekleme (kayalar, otlar)
+  function instanced(name, mats4, opt = {}) {
+    const src = A.glb[name];
+    src.updateMatrixWorld(true);
+    src.traverse(m => {
+      if (!m.isMesh) return;
+      if (opt.filter && !opt.filter(m)) return;
+      const material = opt.material ? opt.material(m.material) : m.material;
+      const im = new THREE.InstancedMesh(m.geometry, material, mats4.length);
+      const tmp = new THREE.Matrix4();
+      const local = m.matrixWorld.clone();
+      if (opt.noOffset) local.setPosition(0, 0, 0);
+      mats4.forEach((M, i) => { tmp.multiplyMatrices(M, local); im.setMatrixAt(i, tmp); });
+      im.castShadow = hi && opt.cast !== false;
+      im.receiveShadow = true;
+      im.computeBoundingSphere();
+      scene.add(im);
+    });
+  }
+  const M4 = (x, y, z, ry, sx, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(sx, sy, sz));
+
+  // --- Zemin: kar / karla karışık toprak / karlı asfalt yol (maske ile karışım)
+  const GX0 = -40, GZ0 = -30, GS = 140;
+  const mask = document.createElement('canvas');
+  mask.width = mask.height = 512;
+  {
+    const g = mask.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
+    const w2p = (x, z) => [(x - GX0) / GS * 512, (z - GZ0) / GS * 512];
+    g.globalCompositeOperation = 'lighter';
+    const blob = (x, z, r, col, a) => {
+      const [px, py] = w2p(x, z), pr = r / GS * 512;
+      const gr = g.createRadialGradient(px, py, 0, px, py, pr);
+      gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill();
+    };
+    // çiğnenmiş toprak lekeleri (kırmızı kanal)
+    for (let i = 0; i < 120; i++) { const z = 28 + rnd() * 60; blob(roadX(z) + (rnd() < 0.5 ? -4 : 4) + (rnd() - 0.5) * 3, z, 1 + rnd() * 3, '255,0,0', 0.35); }
+    for (let i = 0; i < 70; i++) blob(rnd() * 70 - 5, 28 + rnd() * 50, 1 + rnd() * 3.5, '255,0,0', 0.25);
+    blob(30, 31, 7, '255,0,0', 0.85);   // giriş önü
+    blob(10, 36, 6, '255,0,0', 0.7);    // kulübe
+    blob(42, 55, 5, '255,0,0', 0.6);    // kamyon
+    blob(35, 53, 3, '255,0,0', 0.6);    // ceset
+    // yol (yeşil kanal)
+    for (let i = 0; i < 500; i++) { const z = 27 + (i / 500) * 75; blob(roadX(z) + (rnd() - 0.5) * 0.8, z, 3.2 + rnd() * 0.8, '0,255,0', 0.18); }
+    // teker izleri (mavi kanal)
+    g.strokeStyle = 'rgba(0,0,255,0.35)'; g.lineWidth = 1.6;
+    for (const off of [-1.1, 1.1, -0.85, 0.85]) {
+      g.beginPath();
+      for (let i = 0; i <= 80; i++) { const z = 30 + (i / 80) * 72; const [px, py] = w2p(roadX(z) + off, z); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  const maskTex = new THREE.CanvasTexture(mask);
+  const REP = 34;
+  const groundMat = new THREE.MeshStandardMaterial({ map: tex('snow_02_Diffuse', REP), normalMap: tex('snow_02_nor_gl', REP), roughness: 1 });
+  groundMat.normalScale.set(1.3, 1.3);
+  const tB = tex('snow_03_Diffuse', REP), tC = tex('asphalt_snow_Diffuse', REP), nB = tex('snow_03_nor_gl', REP), nC = tex('asphalt_snow_nor_gl', REP);
+  groundMat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { tB: { value: tB }, tC: { value: tC }, nB: { value: nB }, nC: { value: nC }, uMask: { value: maskTex }, uRep: { value: REP } });
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tB,tC,nB,nC,uMask;uniform float uRep;vec3 MK;')
+      .replace('#include <map_fragment>', `MK=texture2D(uMask,vMapUv/uRep).rgb;
+        vec4 cA=texture2D(map,vMapUv),cB=texture2D(tB,vMapUv*1.7),cC=texture2D(tC,vMapUv*1.3);
+        vec4 col=mix(cA,cB,smoothstep(0.15,0.7,MK.r));col=mix(col,cC,smoothstep(0.2,0.75,MK.g));col.rgb*=1.0-MK.b*0.55;
+        diffuseColor*=col;`)
+      .replace('#include <normal_fragment_maps>', `vec3 nA0=texture2D(normalMap,vMapUv).xyz,nB0=texture2D(nB,vMapUv*1.7).xyz,nC0=texture2D(nC,vMapUv*1.3).xyz;
+        vec3 mapN=mix(nA0,nB0,smoothstep(0.15,0.7,MK.r));mapN=mix(mapN,nC0,smoothstep(0.2,0.75,MK.g))*2.0-1.0;mapN.xy*=normalScale;
+        normal=normalize(tbn*mapN);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(0.93,0.62,smoothstep(0.2,0.75,MK.g));');
+  };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(GS, GS), groundMat);
   ground.rotation.x = -Math.PI / 2;
-  ground.position.set(W * TILE / 2, 0, H * TILE / 2);
+  ground.position.set(GX0 + GS / 2, 0, GZ0 + GS / 2);
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(4 * TILE, 20 * TILE), mat.road);
-  road.rotation.x = -Math.PI / 2;
-  road.position.set(15 * TILE, 0.01, 24 * TILE);
-  road.receiveShadow = true;
-  scene.add(road);
-
+  // --- İç zemin karoları (aşınmış beton)
   const tileGeo = new THREE.PlaneGeometry(TILE, TILE);
   tileGeo.rotateX(-Math.PI / 2);
-  const floorKinds = { '.': mat.floor, 'S': mat.safe, 'E': mat.elev, 'D': mat.floor, 'K': mat.floor };
+  const floorBase = { map: tex('concrete_floor_worn_001_Diffuse', 0.5), normalMap: tex('concrete_floor_worn_001_nor_gl', 0.5), roughnessMap: tex('concrete_floor_worn_001_Rough', 0.5) };
+  const floorKinds = {
+    '.': new THREE.MeshStandardMaterial({ ...floorBase, color: 0x8d8f8c }),
+    'D': null, 'K': null,
+    'S': new THREE.MeshStandardMaterial({ ...floorBase, color: 0x7f9a84 }),
+    'E': new THREE.MeshStandardMaterial({ color: 0x3e3a30, roughness: 0.5, metalness: 0.7, roughnessMap: tex('concrete_wall_006_Rough') })
+  };
+  floorKinds.D = floorKinds.K = floorKinds['.'];
+  // dokuyu dünya koordinatına göre kaydır (karolar arası dikiş olmasın)
+  for (const k of ['.', 'S']) floorKinds[k].onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+      #ifdef USE_INSTANCING
+      vec2 wuv=(instanceMatrix*vec4(position,1.0)).xz*0.25; vMapUv=wuv; vNormalMapUv=wuv; vRoughnessMapUv=wuv;
+      #endif`);
+  };
   const counts = {};
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const c = tileAt(x, y);
-    if (floorKinds[c]) counts[c] = (counts[c] || 0) + 1;
-  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = tileAt(x, y); if (floorKinds[c]) counts[c] = (counts[c] || 0) + 1; }
   const inst = {}, idx = {};
-  for (const k in counts) {
-    inst[k] = new THREE.InstancedMesh(tileGeo, floorKinds[k], counts[k]);
-    inst[k].receiveShadow = true;
-    idx[k] = 0;
-    scene.add(inst[k]);
-  }
+  for (const k in counts) { inst[k] = new THREE.InstancedMesh(tileGeo, floorKinds[k], counts[k]); inst[k].receiveShadow = true; idx[k] = 0; scene.add(inst[k]); }
   const m4 = new THREE.Matrix4();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const c = tileAt(x, y);
@@ -71,151 +182,254 @@ export function buildWorld(scene, quality) {
     inst[c].setMatrixAt(idx[c]++, m4);
   }
 
-  // --- Duvarlar (tek tek, yarı saydam yapılabilsin diye)
+  // --- Duvarlar, kayalar, çit
   const wallGeo = new THREE.BoxGeometry(TILE, 2.8, TILE);
-  const rockGeo = new THREE.BoxGeometry(TILE, 4.5, TILE);
-  const fenceGeo = new THREE.BoxGeometry(TILE, 1.8, 0.25);
-  const postGeo = new THREE.BoxGeometry(0.15, 2.1, 0.15);
+  // çit: canvas ile tel örgü dokusu
+  const chain = document.createElement('canvas');
+  chain.width = chain.height = 128;
+  {
+    const g = chain.getContext('2d');
+    g.strokeStyle = '#c9ced3'; g.lineWidth = 3.2;
+    for (let i = -128; i < 256; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 128, 128); g.stroke(); g.beginPath(); g.moveTo(i + 128, 0); g.lineTo(i, 128); g.stroke(); }
+  }
+  const chainTex = new THREE.CanvasTexture(chain);
+  chainTex.wrapS = chainTex.wrapT = THREE.RepeatWrapping;
+  chainTex.repeat.set(4, 3.6);
+  chainTex.colorSpace = THREE.SRGBColorSpace;
+  mat.fence = new THREE.MeshStandardMaterial({ map: chainTex, transparent: true, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.5, color: 0x8a9096, opacity: 0.75 });
+  mat.fenceFade = Object.assign(mat.fence.clone(), { transparent: true, opacity: 0.25, depthWrite: false });
+  const fenceGeo = new THREE.PlaneGeometry(TILE, 1.9);
+  const postGeo = new THREE.CylinderGeometry(0.045, 0.045, 2.1, 6);
+  const railGeo = new THREE.CylinderGeometry(0.03, 0.03, TILE, 5);
+  railGeo.rotateZ(Math.PI / 2);
+  const rockMats = [], rockLow = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const c = tileAt(x, y);
     const cx = x * TILE + TILE / 2, cz = y * TILE + TILE / 2;
     if (c === '#') {
-      const m = new THREE.Mesh(wallGeo, mat.wall);
+      const outer = y >= 13 || y === 0 || x === 0 || x === W - 1;
+      const m = new THREE.Mesh(wallGeo, outer ? wallArrSnow : wallArr);
       m.position.set(cx, 1.4, cz);
-      m.castShadow = quality === 'high';
+      m.castShadow = hi;
       m.receiveShadow = true;
-      m.userData.fadeable = true;
+      m.userData.mat = m.material;
+      m.userData.fadeMat = outer ? wallFadeSnow : wallFade;
       scene.add(m);
       world.walls.push(m);
     } else if (c === 'R') {
-      const m = new THREE.Mesh(rockGeo, mat.rock);
-      // kameraya yakın kenarlar (alt ve sağ) alçak kar yığını, uzak kenarlar yüksek kaya
+      // kameraya yakın kenarlar (alt ve sağ) alçak, uzak kenarlar yüksek kaya
       const near = y >= H - 1 || x === W - 1;
-      const s = near ? 0.18 : 0.55 + ((x * 7 + y * 13) % 5) * 0.08;
-      m.scale.set(1, s, 1);
-      m.position.set(cx, 2.25 * s, cz);
-      if (near) m.material = mat.snowBank;
-      scene.add(m);
+      if (near) rockLow.push(M4(cx + (rnd() - 0.5), -0.15, cz + (rnd() - 0.5), rnd() * 6, 7 + rnd() * 4, 3 + rnd() * 2));
+      else for (let k = 0; k < 2; k++) rockMats.push(M4(cx + (rnd() - 0.5) * 1.6, -0.3, cz + (rnd() - 0.5) * 1.6, rnd() * 6, 10 + rnd() * 7, 12 + rnd() * 14));
     } else if (c === 'F') {
       const m = new THREE.Mesh(fenceGeo, mat.fence);
-      m.position.set(cx, 0.9, cz);
-      m.userData.fadeable = true;
+      m.position.set(cx, 1.0, cz);
+      m.userData.mat = mat.fence;
+      m.userData.fadeMat = mat.fenceFade;
       scene.add(m);
       world.walls.push(m);
       const p = new THREE.Mesh(postGeo, mat.metal);
-      p.position.set(x * TILE, 1.05, cz);
+      p.position.set(x * TILE, 1.05, cz); p.castShadow = hi;
       scene.add(p);
+      const r = new THREE.Mesh(railGeo, mat.metal);
+      r.position.set(cx, 1.98, cz);
+      scene.add(r);
     }
   }
+  // haritanın dışındaki dağlık arazi
+  for (let i = 0; i < 70; i++) {
+    const side = rnd();
+    let x, z;
+    if (side < 0.45) { x = -2 - rnd() * 30; z = 26 + rnd() * 50; }            // sol (uzak)
+    else if (side < 0.75) { x = rnd() * 80 - 10; z = 26 - rnd() * 4 - (x > 0 && x < 60 ? 30 : 0); } // binanın arkası
+    else { x = 62 + rnd() * 25; z = 26 + rnd() * 50; }                         // sağ
+    const near = x > 60;
+    (near ? rockLow : rockMats).push(M4(x, -0.3, z, rnd() * 6, near ? 6 + rnd() * 5 : 12 + rnd() * 10, near ? 3 + rnd() * 3 : 12 + rnd() * 18));
+  }
+  for (let i = 0; i < 40; i++) rockLow.push(M4(rnd() * 70 - 5, -0.2, 69 + rnd() * 18, rnd() * 6, 6 + rnd() * 6, 2 + rnd() * 3));
+  const rockMat = src => { const m = src.clone(); m.color = new THREE.Color(0.85, 0.88, 0.95); return m; };
+  instanced('rock_07', rockMats, { material: rockMat });
+  { // yakın kenarlar: yumuşak kar yığınları
+    const mg = new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+    const mm = new THREE.MeshStandardMaterial({ map: tex('snow_02_Diffuse', 2), normalMap: tex('snow_02_nor_gl', 2), color: 0xdfe6ee, roughness: 0.95 });
+    const im = new THREE.InstancedMesh(mg, mm, rockLow.length);
+    rockLow.forEach((M, i) => { const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); M.decompose(p, q, sc); im.setMatrixAt(i, M4(p.x, -0.05, p.z, rnd() * 6, 1.1 + rnd() * 0.8, 0.22 + rnd() * 0.22, 1.0 + rnd() * 0.8)); });
+    im.receiveShadow = true;
+    scene.add(im);
+  }
+  // dış alanda dağınık küçük taşlar
+  const pebbles = [];
+  for (let i = 0; i < 45; i++) { const z = 30 + rnd() * 36, x = 3 + rnd() * 54; if (Math.abs(x - roadX(z)) < 4 || (z > 45 && z < 49)) continue; pebbles.push(M4(x, -0.04, z, rnd() * 6, 2 + rnd() * 2.5, 1.5 + rnd() * 2.5)); }
+  instanced('rock_07', pebbles, { material: rockMat });
 
   // --- Kapılar
-  const doorGeo = new THREE.BoxGeometry(TILE, 2.5, 0.25);
-  const doorGeoV = new THREE.BoxGeometry(0.25, 2.5, TILE);
+  const doorGeo = new THREE.BoxGeometry(TILE, 2.5, 0.2);
+  const doorGeoV = new THREE.BoxGeometry(0.2, 2.5, TILE);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const c = tileAt(x, y);
     if (c !== 'D' && c !== 'K') continue;
-    // duvar yönü: üst-alt komşular kapalıysa kapı dikey
     const vertical = SOLID.has(tileAt(x, y - 1)) && SOLID.has(tileAt(x, y + 1));
     const m = new THREE.Mesh(vertical ? doorGeoV : doorGeo, c === 'K' ? mat.lockedDoor.clone() : mat.door);
     m.position.set(x * TILE + TILE / 2, 1.25, y * TILE + TILE / 2);
-    m.castShadow = quality === 'high';
+    m.castShadow = hi;
     scene.add(m);
+    // kapı kasası
+    const fr = new THREE.Mesh(vertical ? new THREE.BoxGeometry(0.3, 0.3, TILE) : new THREE.BoxGeometry(TILE, 0.3, 0.3), mat.metal);
+    fr.position.set(m.position.x, 2.65, m.position.z);
+    scene.add(fr);
     const lock = LOCKS[`${x},${y}`] || null;
-    // kilit ışığı
     let led = null;
     if (c === 'K') {
-      led = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2222, emissiveIntensity: 2 }));
+      led = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.22), new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2222, emissiveIntensity: 2 }));
       led.position.set(m.position.x + (vertical ? 0.2 : 0.7), 1.6, m.position.z + (vertical ? 0.7 : 0.2));
       scene.add(led);
     }
     world.doors.set(`${x},${y}`, { x, y, mesh: m, open: false, locked: c === 'K', lock, vertical, t: 0, led });
   }
 
-  // --- Eşyalar / engeller
+  // --- Eşyalar / engeller (çarpışma kutuları veriden)
   for (const p of PROPS) {
-    const g = new THREE.Group();
     const px = p.x * TILE, pz = p.y * TILE, w = p.w * TILE, d = p.h * TILE;
-    const box = (gw, gh, gd, material, ox = 0, oy = 0, oz = 0) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, gd), material);
-      m.position.set(ox, oy + gh / 2, oz);
-      m.castShadow = quality === 'high';
-      m.receiveShadow = true;
-      g.add(m);
-      return m;
-    };
-    if (p.type === 'truck') {
-      box(w, 1.9, d * 0.68, mat.truck, 0, 0.5, d * 0.14);
-      box(w, 1.4, d * 0.28, mat.truck, 0, 0.5, -d * 0.36);
-      box(w * 0.9, 0.5, d * 0.22, new THREE.MeshStandardMaterial({ color: 0x8fa3b0, roughness: 0.2, metalness: 0.4 }), 0, 1.3, -d * 0.37);
-      box(w + 0.1, 0.12, d, mat.snow, 0, 2.4, 0);
-    } else if (p.type === 'car') {
-      box(w, 0.8, d, mat.rust, 0, 0.3, 0);
-      box(w * 0.55, 0.6, d * 0.9, mat.rust, -w * 0.05, 1.1, 0);
-      box(w * 0.6, 0.1, d * 0.95, mat.snow, -w * 0.05, 1.7, 0);
-      g.rotation.y = 0.25;
-    } else if (p.type === 'desk') {
-      box(w, 0.08, d, mat.wood, 0, 0.75, 0);
-      box(w * 0.95, 0.75, d * 0.1, mat.wood, 0, 0, d * 0.4);
-      box(0.5, 0.35, 0.35, new THREE.MeshStandardMaterial({ color: 0x1b2322, emissive: 0x0a1a12, roughness: 0.3 }), w * 0.2, 0.83, -0.05);
-      box(0.4, 0.02, 0.3, new THREE.MeshStandardMaterial({ color: 0xd8d2c0 }), -w * 0.25, 0.84, 0);
-    } else if (p.type === 'generator') {
-      box(w, 1.5, d, mat.metal, 0, 0, 0);
-      box(w * 0.3, 0.6, d * 0.6, mat.rust, -w * 0.25, 1.5, 0);
-      for (let i = 0; i < 4; i++) box(0.08, 0.6, d * 1.02, mat.lamp, w * (0.05 + i * 0.1), 0.4, 0);
+    const outdoor = p.y >= 14;
+    let g;
+    if (p.type === 'truck') g = fit('covered_car', px, pz, w, d, { stretch: true, h: 2.3, snow: 0.75 });
+    else if (p.type === 'car') g = fit('covered_car', px, pz, d * 0.95, w * 0.95, { stretch: true, h: 1.5, ry: Math.PI / 2 + 0.25, snow: 0.7 });
+    else if (p.type === 'desk') g = fit('metal_office_desk', px, pz, w, d, { stretch: true, h: 0.8 });
+    else if (p.type === 'generator') {
+      g = fit('power_box_01', px - w * 0.18, pz, w * 0.6, d * 0.9, { stretch: true, h: 1.8 });
+      fit('portable_generator', px + w * 0.32, pz, w * 0.3, d * 0.7, {});
     } else if (p.type === 'bed') {
-      box(w, 0.45, d, mat.metal, 0, 0, 0);
-      box(w * 0.95, 0.18, d * 0.95, new THREE.MeshStandardMaterial({ color: 0x5c6b58, roughness: 1 }), 0, 0.45, 0);
-    } else if (p.type === 'crate') {
-      box(w, w * 0.8, d, mat.wood, 0, 0, 0);
-    } else if (p.type === 'barrel') {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.3, 12), mat.rust);
-      m.position.y = 0.65;
-      m.castShadow = quality === 'high';
-      g.add(m);
+      g = new THREE.Group();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, d), mat.metal); frame.position.y = 0.2;
+      const mattress = new THREE.Mesh(new THREE.BoxGeometry(w * 0.95, 0.16, d * 0.92), new THREE.MeshStandardMaterial({ color: 0x5c6b58, roughness: 1 })); mattress.position.y = 0.48;
+      g.add(frame, mattress); g.position.set(px, 0, pz); scene.add(shadow(g));
+    } else if (p.type === 'crate') g = fit(rnd() < 0.5 ? 'wooden_military_crate' : 'old_military_crate', px, pz, w, d, { stretch: true, h: 0.9 });
+    else if (p.type === 'barrel') {
+      g = fit('Barrel_01', px - 0.25, pz - 0.2, 0.9, 0.9, { snow: outdoor ? 0.7 : 0 });
+      fit('Barrel_01', px + 0.45, pz + 0.35, 0.85, 0.85, { ry: 1, snow: outdoor ? 0.7 : 0 });
     }
-    g.position.set(px, 0, pz);
-    scene.add(g);
     world.props.push({ x0: px - w / 2, z0: pz - d / 2, x1: px + w / 2, z1: pz + d / 2, mesh: g });
   }
 
   // --- Aranabilir objelerin görselleri
+  const lockerTex = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#5d666b'; g.fillRect(0, 0, 64, 128);
+    g.strokeStyle = '#2b3033'; g.lineWidth = 2; g.strokeRect(3, 3, 58, 122); g.beginPath(); g.moveTo(32, 3); g.lineTo(32, 125); g.stroke();
+    g.fillStyle = '#2b3033'; for (const x of [8, 38]) for (let i = 0; i < 4; i++) g.fillRect(x, 10 + i * 5, 18, 2);
+    g.fillStyle = '#c9c9c0'; g.fillRect(26, 60, 3, 12); g.fillRect(35, 60, 3, 12);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const lockerMat = new THREE.MeshStandardMaterial({ map: lockerTex, roughness: 0.5, metalness: 0.5 });
   for (const s of SEARCH) {
     const g = new THREE.Group();
     if (s.kind === 'corpse') {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 1.7), new THREE.MeshStandardMaterial({ color: 0x1c1f22, roughness: 1 }));
-      body.position.y = 0.15;
+      const body = makeCorpse('nathan', quality, 1);
+      body.rotation.y = 2.4;
       g.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshStandardMaterial({ color: 0x8d8a80 }));
-      head.position.set(0, 0.2, -0.95);
-      g.add(head);
-      const pool = new THREE.Mesh(new THREE.CircleGeometry(1.2, 16), mat.blood);
-      pool.rotation.x = -Math.PI / 2;
-      pool.position.y = 0.03;
-      g.add(pool);
-      g.rotation.y = 0.6;
+      g.add(bloodDecal(0, 0.3, 2.6, 0.4, 17, false));
+      g.add(bloodDecal(-1.4, 1.6, 1.6, 2.2, 41, true));
     } else if (s.kind === 'cabinet') {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2, 0.6), mat.metal);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2, 0.6), [mat.metal, mat.metal, mat.metal, mat.metal, lockerMat, lockerMat]);
       m.position.y = 1;
-      m.castShadow = quality === 'high';
+      m.castShadow = hi; m.receiveShadow = true;
       g.add(m);
     } else if (s.kind === 'crate') {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: 0x8a2f22, roughness: 0.6 }));
-      m.position.y = 0.25;
-      g.add(m);
+      const m = A.glb.wooden_crate_01.clone(true);
+      m.scale.setScalar(1.3);
+      g.add(shadow(m));
     } else if (s.kind === 'recorder') {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.1, 0.35), new THREE.MeshStandardMaterial({ color: 0x222222 }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.1, 0.35), new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.4 }));
       m.position.y = 0.05;
       g.add(m);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.04), new THREE.MeshBasicMaterial({ color: 0xff3020 }));
+      led.position.set(0.07, 0.11, 0.1);
+      g.add(led);
     }
     // parıltı halkası (aranmamışsa)
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.55, 20), new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.55 }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.55, 24), new THREE.MeshBasicMaterial({ color: 0xc9a227, transparent: true, opacity: 0.55, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.05;
+    ring.position.y = 0.06;
     g.add(ring);
     g.position.set(s.x * TILE, 0, s.y * TILE);
     scene.add(g);
     world.searchMeshes.set(s.id, { group: g, ring });
   }
+
+  // --- Kan izleri
+  function bloodDecal(x, z, size, rot, sd, trail) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    let s = sd;
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const dr = (x, y, rr, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(90,4,4,${a})`); gr.addColorStop(0.75, `rgba(70,2,2,${a * 0.9})`); gr.addColorStop(1, 'rgba(50,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); };
+    if (trail) { for (let i = 0; i < 50; i++) { const t = i / 50; dr(8 + t * 112 + r() * 4, 64 + Math.sin(t * 4) * 8 + r() * 5, 4 + r() * 5 * (1 - t * 0.5), 0.6); } }
+    else { dr(64, 64, 32, 0.95); for (let i = 0; i < 24; i++) { const a = r() * 7, d = 20 + r() * 40; dr(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 2 + r() * 5, 0.9); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size * (trail ? 2.6 : 1), size * (trail ? 1.6 : 1)), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = rot;
+    m.position.set(x, 0.03, z);
+    m.receiveShadow = true;
+    return m;
+  }
+  for (const [x, z, sz, r, sd, tr] of [[29, 33, 2.2, 0.3, 7, 0], [31.5, 35, 1.6, 0.9, 99, 1], [22, 18, 2, 0.2, 5, 0], [18, 14, 1.6, 1.4, 61, 1], [6, 15, 1.4, 0.5, 23, 0], [48, 40, 1.5, 2.0, 81, 1]]) scene.add(bloodDecal(x, z, sz, r, sd, tr));
+
+  // --- Dış alan süslemeleri (çarpışmasız ya da küçük kutulu)
+  const solidProp = (o, pad = 0) => { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); world.props.push({ x0: b.min.x - pad, z0: b.min.z - pad, x1: b.max.x + pad, z1: b.max.z + pad, mesh: o }); };
+  // giriş: güvenlik lambaları, klima, elektrik kutuları
+  place('security_light', 26.2, 28.15, 0, 1.2, 2.3);
+  place('security_light', 33.8, 28.15, 0, 1.2, 2.3);
+  place('exterior_aircon_unit', 12, 28.45, 0, 1, 0.35);
+  place('exterior_aircon_unit', 46, 28.45, 0, 1, 0.35);
+  place('utility_box_01', 38.6, 28.35, 0); place('utility_box_01', 39.3, 28.35, 0);
+  // tabela
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+    const g = c.getContext('2d');
+    g.fillStyle = '#1d2329'; g.fillRect(0, 0, 512, 96);
+    g.fillStyle = '#c9ccd0'; g.font = 'bold 44px Arial'; g.fillText('IRONWOOD', 16, 52);
+    g.font = '17px Arial'; g.fillStyle = '#8a9096'; g.fillText('NORTHLINE PHARMACEUTICALS  ·  RESTRICTED AREA', 17, 82);
+    g.globalAlpha = 0.35; for (let i = 0; i < 500; i++) { g.fillStyle = rnd() < 0.5 ? '#000' : '#4a3a2a'; g.fillRect(rnd() * 512, rnd() * 96, 2 + rnd() * 4, 1 + rnd() * 2); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const sgn = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.8), new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }));
+    sgn.position.set(20, 2.1, 28.03);
+    scene.add(sgn);
+  }
+  // yol kenarı beton bariyerler (çit kapısının iki yanı)
+  solidProp(place('concrete_road_barrier', 24.2, 49.6, 0.15, 1.2));
+  solidProp(place('concrete_road_barrier', 36.2, 49.4, -0.2, 1.2));
+  solidProp(place('concrete_road_barrier', 22, 44.6, 0.05, 1.2));
+  // sokak lambası
+  const lamp = place('street_lamp_01', 36.5, 31.5, Math.PI, 1.05);
+  solidProp(lamp, -0.15);
+  // kulübe çevresi: lastik, bidon, tüp, sandık
+  place('old_tyre', 16.6, 38.5, 0, 1.3, 0.08).rotation.x = Math.PI / 2;
+  place('old_tyre', 16.9, 38.7, 0.5, 1.3, 0.25).rotation.x = Math.PI / 2;
+  place('old_tyre', 3.8, 31.2, 1.1, 1.3, 0.38);
+  place('metal_jerrycan', 45.6, 57.6, 0.2); place('metal_jerrycan', 46.1, 57.1, 1.4);
+  place('propane_tank', 45.9, 51.8, 0); place('propane_tank', 46.3, 52.2, 0);
+  solidProp(fit('wooden_military_crate', 17.4, 33.4, 1.3, 0.6, { ry: 0.3, snow: 0.8 }));
+  solidProp(fit('old_military_crate', 50.5, 38.5, 1.6, 0.7, { ry: 1.2, snow: 0.8 }));
+  // devrik kütükler (kenarlarda)
+  place('dead_tree_trunk', 8, 62, 0.6, 1.5); place('dead_tree_trunk', 53, 44, 2.2, 1.3); place('dead_tree_trunk', 55, 63, 1.2, 1.4); place('dead_tree_trunk', 4.5, 44, 1.9, 1.2);
+  // kuru otlar karın içinden
+  {
+    const grass = [];
+    for (let i = 0; i < 160; i++) {
+      const x = 2 + rnd() * 56, z = 29 + rnd() * 38;
+      if (Math.abs(x - roadX(z)) < 3.5) continue;
+      if (x > 5 && x < 16 && z > 31 && z < 40) continue;
+      grass.push(M4(x, 0, z, rnd() * 6.3, 1.4 + rnd() * 1.8));
+    }
+    instanced('grass_medium_01', grass, { noOffset: true, filter: m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox.max.y > 0.12; }, material: m => { const c = m.clone(); c.color = new THREE.Color(2.0, 1.7, 1.05); return c; }, cast: false });
+  }
+  // iç mekân dağınıklığı (çarpışmasız, duvar dibinde)
+  place('cardboard_box_01', 27.6, 22.6, 0.3, 1.6); place('cardboard_box_01', 28.1, 22.9, 1.1, 1.6); place('cardboard_box_01', 27.8, 22.7, 0.6, 1.4, 0.55);
+  place('metal_trash_can', 9.4, 12.6, 0, 0.9);
+  place('cardboard_box_01', 2.6, 8.6, 0.4, 1.6); place('cardboard_box_01', 11.2, 8.6, 1.2, 1.5);
+  place('cardboard_box_01', 37.2, 2.6, 0.2, 1.6); place('cardboard_box_01', 37.4, 3.3, 0.9, 1.6);
+  place('metal_jerrycan', 56.5, 17.0, 0.4); place('metal_jerrycan', 56.2, 17.6, 1.2);
 
   // Güvenli oda yeşil acil lambası ve kapı işareti
   const greenLamp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.25), mat.green);
@@ -226,9 +440,11 @@ export function buildWorld(scene, quality) {
   scene.add(mark);
   const terminal = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.3, 0.5), new THREE.MeshStandardMaterial({ color: 0x1a1e1f, emissive: 0x0b3b1a, emissiveIntensity: 1 }));
   terminal.position.set(1.6 * TILE, 0.65, 11.2 * TILE);
+  terminal.castShadow = hi;
   scene.add(terminal);
-  const depot = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2, 0.7), mat.metal);
+  const depot = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2, 0.7), [mat.metal, mat.metal, mat.metal, mat.metal, lockerMat, lockerMat]);
   depot.position.set(6.4 * TILE, 1, 11.4 * TILE);
+  depot.castShadow = hi;
   scene.add(depot);
   // Asansör kafesi
   const cage = new THREE.Mesh(new THREE.BoxGeometry(4 * TILE - 0.4, 0.15, 2 * TILE - 0.4), mat.elev);
@@ -240,14 +456,22 @@ export function buildWorld(scene, quality) {
   world.elevPanel = panel;
 
   // --- Işıklar
-  const hemi = new THREE.HemisphereLight(0x6a7a95, 0x0a0a0c, 0.5);
+  const hemi = new THREE.HemisphereLight(0x7a90b8, 0x22242a, 1.0);
   scene.add(hemi);
-  const moon = new THREE.DirectionalLight(0xa9bde0, 1.25);
-  moon.position.set(W * TILE / 2 - 20, 40, H * TILE + 10);
-  moon.target.position.set(W * TILE / 2, 0, H * TILE / 2 + 10);
+  const moon = new THREE.DirectionalLight(0x9ab4e0, 1.8);
+  moon.position.set(16, 22, 50);
+  moon.target.position.set(30, 0, 40);
+  if (hi) {
+    moon.castShadow = true;
+    moon.shadow.mapSize.set(2048, 2048);
+    Object.assign(moon.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 70 });
+    moon.shadow.bias = -0.0008;
+    moon.shadow.normalBias = 0.04;
+  }
   scene.add(moon, moon.target);
   world.lights.hemi = hemi;
   world.lights.moon = moon;
+  world.lights.moonOff = new THREE.Vector3(-14, 22, 10);
 
   // elektrik gelince yanacak ışıklar (önceden yaratılır, şiddet 0)
   const roomLights = [
@@ -273,9 +497,16 @@ export function buildWorld(scene, quality) {
   boothL.position.set(5 * TILE, 2.2, 17.8 * TILE);
   scene.add(boothL);
   world.lights.booth = boothL;
+  // giriş kapısı üstünde sıcak lamba + sokak lambası
+  const doorL = new THREE.PointLight(0xffa850, 16, 13, 1.6);
+  doorL.position.set(30, 3.4, 29.6);
+  scene.add(doorL);
+  const lampL = new THREE.PointLight(0xffc880, 18, 12, 1.6);
+  lampL.position.set(36.5, 3.8, 30.6);
+  scene.add(lampL);
 
   // --- Kar yağışı (dış alan)
-  const N = quality === 'high' ? 900 : 450;
+  const N = hi ? 1400 : 600;
   const sg = new THREE.BufferGeometry();
   const pos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
@@ -284,7 +515,10 @@ export function buildWorld(scene, quality) {
     pos[i * 3 + 2] = Math.random() * 40 - 20;
   }
   sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const snow = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.85, depthWrite: false }));
+  const flake = document.createElement('canvas'); flake.width = flake.height = 32;
+  { const g = flake.getContext('2d'); const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }
+  const snow = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, map: new THREE.CanvasTexture(flake), transparent: true, opacity: 0.85, depthWrite: false }));
+  snow.frustumCulled = false;
   scene.add(snow);
   world.snow = snow;
 

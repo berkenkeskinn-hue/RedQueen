@@ -2,7 +2,12 @@
 import * as THREE from 'three';
 import { TILE, START, SEARCH, INTERACT, ITEMS, KEYS, DOCS, ZONES, INFECTED, COLL_ITEMS, COLLECTIONS } from './data.js';
 import { buildWorld, tileAt, moveCircle, rayWall, lineOfSight, findPath, hitsWorld, W, H } from './world.js';
-import { makePlayer, makeInfected, animInfected } from './entities.js';
+import { makePlayer, makeInfected, animInfected, animPlayer } from './chars.js';
+import { loadAssets } from './assets.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { input, initInput } from './input.js';
 import { initAudio, sfx, setAmbience, setVolume } from './audio.js';
 import { t, L, LINES, MUTTER, setLang, getLang } from './i18n.js';
@@ -29,7 +34,7 @@ const BAG_SIZE = 8;
 const P_SPEED = 4.4, I_SPEED = 4.3, I_WALK = 1.1;
 
 // ---------- Three.js
-let renderer, scene, camera, world, player, flashlight, muzzle, playerGlow, aimLine, bloodPts;
+let renderer, composer, scene, camera, world, player, flashlight, muzzle, playerGlow, aimLine, bloodPts;
 const clock = new THREE.Clock();
 let G = null; // oyun durumu
 export const game = { get G() { return G; } };
@@ -42,15 +47,27 @@ function makeRenderer() {
   renderer.shadowMap.enabled = settings.quality === 'high';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.3;
   $('view').appendChild(renderer.domElement);
   camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.5, 120);
   window.addEventListener('resize', onResize);
 }
 function onResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
+  composer?.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+}
+
+// Yüksek kalitede hafif parlama (lambalar, namlu alevi)
+function makeComposer() {
+  composer?.dispose?.();
+  composer = null;
+  if (settings.quality !== 'high') return;
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), 0.45, 0.5, 0.82));
+  composer.addPass(new OutputPass());
 }
 
 // ---------- Yeni oyun durumu
@@ -75,6 +92,7 @@ function startGame(save) {
   scene.background = new THREE.Color(0x05070a);
   scene.fog = new THREE.FogExp2(0x06080b, 0.026);
   world = buildWorld(scene, settings.quality);
+  makeComposer();
 
   player = makePlayer(settings.quality);
   scene.add(player);
@@ -89,7 +107,7 @@ function startGame(save) {
     flashlight.shadow.bias = -0.0008;
   }
   muzzle = new THREE.PointLight(0xffc070, 0, 10, 1.5);
-  muzzle.position.set(0.17, 1.2, -1.1);
+  muzzle.position.set(0.1, 1.36, -1.25);
   player.add(muzzle);
   playerGlow = new THREE.PointLight(0x8aa0c0, 4, 7, 1.4);
   playerGlow.position.set(0, 2.2, 0);
@@ -104,7 +122,9 @@ function startGame(save) {
   const N = 160;
   const bg = new THREE.BufferGeometry();
   bg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3).fill(-999), 3));
-  bloodPts = new THREE.Points(bg, new THREE.PointsMaterial({ color: 0x8a0d0a, size: 0.12 }));
+  const dot = document.createElement('canvas'); dot.width = dot.height = 32;
+  { const g = dot.getContext('2d'); const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); gr.addColorStop(0.6, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }
+  bloodPts = new THREE.Points(bg, new THREE.PointsMaterial({ color: 0x7a0a08, size: 0.1, map: new THREE.CanvasTexture(dot), transparent: true, alphaTest: 0.3, depthWrite: false }));
   bloodPts.userData.parts = [];
   bloodPts.frustumCulled = false;
   scene.add(bloodPts);
@@ -286,6 +306,7 @@ function fire() {
   G.p.dir = [ax, az];
   sfx[W0.snd]();
   muzzle.intensity = 40;
+  player.userData.kick = 1;
   G.fx.muzzleT = 0.06;
   const ox = G.p.x + ax * 0.9, oz = G.p.z + az * 0.9;
   for (let k = 0; k < W0.pellets; k++) {
@@ -339,6 +360,7 @@ function addTracer(x0, z0, x1, z1) {
 
 function damageInfected(e, dmg, dx, dz) {
   e.hp -= dmg;
+  e.hitT = 0.18;
   sfx.hit();
   bloodBurst(e.x, 1.1, e.z, 8);
   if (e.state !== 'chase') alertInfected(e);
@@ -472,7 +494,8 @@ function faceTo(e, dx, dz, dt) {
 }
 
 // ---------- Ekran yönünden dünya yönüne (sabit izometrik kamera)
-const CAM = new THREE.Vector3(9, 15, 9);
+const CAM = new THREE.Vector3(7.6, 12.6, 7.6);
+const camDbg = { k: 1 };
 function screenToWorld(sx, sy) {
   // ekranda sağ = (1,0,-1)/√2, ekranda yukarı = (-1,0,-1)/√2
   const k = Math.SQRT1_2;
@@ -694,7 +717,12 @@ function update(dt) {
   player.position.set(p.x, 0, p.z);
   player.rotation.y = Math.atan2(-p.dir[0], -p.dir[1]);
   const moving = ml > 0.05;
-  player.userData.body.position.y = 0.85 + (moving ? Math.abs(Math.sin(G.time * 11)) * 0.05 : 0);
+  animPlayer(player, dt, G.time, moving ? Math.min(1, ml) : 0, input.firing);
+  // ay ışığı gölgesi oyuncuyu izler
+  const mo = world.lights.moon;
+  mo.position.set(p.x + world.lights.moonOff.x, world.lights.moonOff.y, p.z + world.lights.moonOff.z);
+  mo.target.position.set(p.x, 0, p.z);
+  mo.target.updateMatrixWorld();
 
   // fener
   if (p.light && p.battery > 0) { p.battery = Math.max(0, p.battery - dt * 100 / 260); flashlight.intensity = p.battery < 12 ? 40 * (0.6 + Math.random() * 0.4) : 55; }
@@ -764,10 +792,7 @@ function update(dt) {
       const dx = w.position.x - p.x, dz = w.position.z - p.z;
       const s = dx + dz, dd = Math.abs(dx - dz);
       const fade = s > 0.6 && s < 10 && dd < 3.4;
-      const isRock = w.material === world.mat.rock || w.userData.rock;
-      if (isRock) { w.userData.rock = true; w.material = fade ? world.mat.rockFade || (world.mat.rockFade = Object.assign(world.mat.rock.clone(), { transparent: true, opacity: 0.2, depthWrite: false })) : world.mat.rock; }
-      else if (w.geometry.parameters.depth === 0.25) w.material = fade ? (world.mat.fenceFade || (world.mat.fenceFade = Object.assign(world.mat.fence.clone(), { transparent: true, opacity: 0.25, depthWrite: false }))) : world.mat.fence;
-      else w.material = fade ? world.mat.wallFade : world.mat.wall;
+      w.material = fade ? w.userData.fadeMat : w.userData.mat;
     }
   }
 
@@ -790,7 +815,7 @@ function update(dt) {
 
 function updateCamera() {
   const portrait = window.innerHeight > window.innerWidth;
-  const k = portrait ? 1.55 : 1;
+  const k = (portrait ? 1.55 : 1) * camDbg.k;
   camera.position.set(G.p.x + CAM.x * k, CAM.y * k, G.p.z + CAM.z * k);
   camera.lookAt(G.p.x, 0.8, G.p.z);
 }
@@ -803,7 +828,7 @@ function loop() {
   else if (mode === 'end') { G.time += dt; updateBlood(dt); }
   updateCamera();
   ui.updateBubbles(G, camera, player);
-  renderer.render(scene, camera);
+  if (composer) composer.render(); else renderer.render(scene, camera);
 }
 
 // ---------- Ana menü akışı
@@ -852,6 +877,8 @@ const api = {
     const hi = settings.quality === 'high';
     renderer.shadowMap.enabled = hi;
     if (flashlight) flashlight.castShadow = hi;
+    if (world) world.lights.moon.castShadow = hi;
+    if (scene) makeComposer();
     scene?.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   },
   pause() { if (mode !== 'play') return; openModal(); ui.pause(); },
@@ -873,11 +900,14 @@ function boot(hotData) {
   initUI(api);
   api.saveSettings();
   setVolume(settings.vol / 100);
-  $('loading').remove();
-  toMenu();
-  loop();
+  const pct = $('loadPct');
+  loadAssets(f => { if (pct) pct.textContent = `yükleniyor… %${Math.round(f * 100)}`; }).then(() => {
+    $('loading').remove();
+    toMenu();
+    loop();
+  }).catch(err => { if (pct) pct.textContent = 'Yükleme hatası: ' + err.message; console.error(err); });
   // test ve hata ayıklama için
-  window.__bm = { api, get G() { return G; }, get mode() { return mode; }, startGame, world: () => world };
+  window.__bm = { camDbg, get player() { return player; }, api, get G() { return G; }, get mode() { return mode; }, startGame, world: () => world };
 }
 
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot);
