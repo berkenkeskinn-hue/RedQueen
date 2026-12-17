@@ -217,3 +217,21 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 135. Kan ve hasar efektleri: Kalıcı kan izleri, Parçalanma, Yanık efekti, Cesetler kalıyor
 136. Ekran efektleri: Hiçbiri (kırmızı kenar, bulanıklık, sarsıntı, film greni yok)
 137. Kamera açısı (açıklamadan sonra teyit edildi): İzometrik, yaklaşık 45 derece çapraz açı; karakter ve duvarlar 3 boyutlu görünür. Önü kapatan duvarlar yarı saydam yapılacak.
+
+## Arayüz ve menüler
+138. Ekrandaki bilgi (HUD): Tam (can, mermi, enfeksiyon, mini harita, hızlı eşyalar hep görünür)
+139. Can ve enfeksiyon gösterimi: Klasik çubuklar (kırmızı can, yeşil enfeksiyon)
+140. Mini harita: Evet, köşede sürekli görünen
+141. Dokunmatik yerleşim: Sol joystick yürüme, sağda ateş tuşu (nişan için bkz. 142)
+142. Nişan yardımı: Hafif, sadece yardım amaçlı; tamamen otomatik değil
+143. Ek tuşlar: Şarjör değiştir, Silah değiştir, Etkileşim
+144. Hızlı eşya: 2 slot (ör. sargı ve aşı tek dokunuşla)
+145. Çanta / arşiv açıkken: Oyun durur
+146. Nişan yönlendirme: Ateş tuşu basılı tutulup sürüklenince nişan yönü değişir (ikinci joystick gibi), hafif nişan yardımıyla
+147. Ana menü görünümü: Tesisin içi (titreyen ışıklı karanlık bir koridor)
+148. Ana menü seçenekleri: Devam Et / Yeni Oyun, Ayarlar, Arşiv / Koleksiyon, Yapımcılar
+149. Arayüz tarzı: Askeri / teknik (yeşilimsi monitör yazıları, askeri cihaz görünümü)
+150. Ayarlar: Ses (müzik/efekt/ortam ayrı), Grafik kalitesi (düşük/orta/yüksek, gölgeler aç/kapa), Kontrol düzeni (tuş yeri/boyutu, hassasiyet), Dil ve altyazı
+151. Ölüm ekranı: Sade (ekran kararır, "Son kayıttan devam" ve "Ana menü")
+152. Belge okuma: Nathan'ın askeri cihaz ekranında düz metin olarak
+153. Hayatta kalanlarla diyalog: Seçmeli diyalog (alt kutuda isim, portre ve Nathan'ın cevap seçenekleri)
