@@ -1,0 +1,165 @@
+# Hikâye Soru-Cevap Kayıtları
+
+## Temel kararlar (soru öncesi)
+- Mekân: ABD'de terk edilmiş, deneylerin yapıldığı bir tesis.
+- Hikâyeli, bölüm bölüm ilerleyen yapı (sonsuz dalga modu yok).
+- Düşmanlar: Deneyler sonucu enfekte olup zombiye dönüşmüş insanlar.
+- Enfekteler çok öfkeli ve saldırgan (yavaş zombi değil).
+
+## Bölüm 1: Ana karakter
+1. Cinsiyet: Erkek
+2. Yaş: 40'lı yaşlar
+3. Meslek: Asker / özel kuvvet
+4. Kişilik: Sessiz ve soğukkanlı
+
+## Bölüm 2: Karakterin geçmişi
+5. Şu anki durumu: Tanık koruma programında, kimliği gizlenmiş
+6. Aile: Ailesini kaybetmiş
+7. Travma: Kurtaramadığı bir takım
+8. İsim: Amerikan ismi
+
+## Bölüm 3: Gizli geçmiş ve tesise gidiş
+9. Tanık koruma / görev bağlantısı: CIA gönderiyor, gizli bir görev
+10. Ailesini kaybetme şekli: İntikam saldırısı
+11. Tesise gitme sebebi: Hükümet zorladı
+12. Ekip: Tamamen yalnız
+
+## Bölüm 4: CIA görevi
+13. Görev: Numune getirmek
+14. CIA gerçeği söylüyor mu: Yarı gerçek (tehlikenin boyutunu gizliyorlar)
+15. Neden o: Bu tür işler için en iyi asker o
+16. Kabul etmezse: Seçeneği yok, asker olduğu için emri yerine getiriyor
+
+## Bölüm 5: Hastalığın kaynağı
+17. Kaynak: İnsan yapımı virüs
+18. Deneylerin amacı: Süper asker
+19. Bulaşma: Isırık ve kan
+20. Dönüşüm süresi: Saniyeler içinde
+
+## Bölüm 6: Enfekteler ve karakterin korunması
+21. Karakter ısırılırsa: CIA görevden önce deneysel bir aşı yapmış, etkisi sınırlı ve azalıyor
+22. Enfekteler yaşıyor mu: Yaşıyorlar (canlı ama aklını kaybetmiş, acı hissediyorlar)
+23. İnsanlıktan kalan: Kırıntılar kalıyor (eski hayatlarından kelimeler mırıldanıyorlar)
+24. Dış görünüş: Bozulmuş (kabarmış damarlar, yırtık deri, kısmen çürümüş)
+
+## Bölüm 7: Tesis
+25. Bölge: Montana dağları
+26. Dış görünüm: Yeraltı kompleksi (yüzeyde küçük bina, asıl tesis katlarca aşağıda)
+27. Terk edileli: Birkaç hafta (her şey yeni olmuş)
+28. Dönem: Günümüz
+
+## Bölüm 8: Tesisin geçmişi
+29. İşleten: Ortak proje (bir şirket ile CIA birlikte)
+30. Personel sayısı: 500'den fazla
+31. Denekler: Kayıp insanlar (evsizler, kaçak göçmenler, kimsenin aramadığı insanlar)
+32. Ad: Kod adı olsun
+
+## Bölüm 9: Salgın günü
+33. Kod adı: Project Ironwood
+34. Salgının başlangıcı: Gizem (hikâyenin sonunda ortaya çıkıyor)
+35. Salgından sonra: Tesis kilitlendi, içeridekiler kaderine terk edildi
+36. Hayatta kalanlar: Var, en az 40 kişi
+
+## Bölüm 10: Hayatta kalanlar
+37. Yaşam şekli: Dağınık gruplar (farklı katlarda, birbirinden habersiz)
+38. Karaktere tutum: Kişiye göre (bazıları yardım ediyor, bazıları karşı çıkıyor)
+39. CIA'nın bilgisi: Biliyorlar ama karaktere söylemediler
+40. Karakterin rolü: Onlar ona yardım eder (bilgi, malzeme, yol), çıkmak onların işi
+
+## Bölüm 11: Enfekte türleri
+41. Tür sayısı (boss hariç): 7 ve üzeri
+42. Seçilen türler: Enfekte personel, Çığlıkçı, Zırhlı güvenlik, Vahşi / Denek
+43. Ek türler: Enfekte hayvanlar
+44. Kendi aralarında: Yalnız avcılar (her biri kendi başına dolaşıyor)
+
+## Bölüm 12: Düşman detayları
+45. Eklenen tür: Pusucu (karanlıkta hareketsiz bekleyip son anda atlıyor)
+46. Enfekte hayvanlar: Bekçi köpekleri, Deney maymunları
+47. Oyuncuyu fark etme: Görerek
+48. Kapılar: Normal kapıları açabilirler, sadece kilitli kapılar güvenli
+
+Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik, Vahşi / Denek, Pusucu, Bekçi köpeği, Deney maymunu
+
+## Bölüm 13: Boss'lar
+49. Boss sayısı: 2-3 boss (ara boss'lar ve final)
+50. Final boss: Hasta Sıfır (virüsü ilk taşıyan, süper asker projesinin ilk "başarılı" deneği)
+51. Final boss tipi: Birkaç aşamalı (önce insan, vuruldukça dönüşüyor)
+52. Takipçi düşman: Hayır, her düşman kendi bölümünde kalır
+
+## Bölüm 14: Ara boss'lar ve Hasta Sıfır
+53. Hasta Sıfır kimdi: Karakterin tanıdığı biri
+54. Ara boss: Baş araştırmacı (kendine virüs enjekte etmiş proje lideri)
+55. Hasta Sıfır'ın bilinci: Yarı bilinçli (anlar arasında insan, sonra öfke ele geçiriyor)
+56. Diğer enfektelerle bağı: Bağlantı yok, o da yalnız bir avcı
+
+## Bölüm 15: Hasta Sıfır'ın kimliği
+57. Hasta Sıfır kim: Karakterin ailesinden biri
+58. Ne zaman öğreniyor: Final anında, yüzleştiğinde yüzünü tanıyor
+59. Kurtaramadığı takım ile bağlantı: Dolaylı (aynı şirket ve CIA bağlantısı var ama başka yerde geçti)
+60. İntikam saldırısı ile bağlantı: Hayır, ayrı bir olay
+
+## Bölüm 16: Hasta Sıfır'ın sırrı
+61. Ailesinden kim: Karakterin tanımadığı bir aile üyesi
+62. Tesise nasıl düştü: (cevaplanmadı, açık)
+63. CIA bu bağı biliyor muydu: (cevaplanmadı, açık)
+64. Yenildikten sonra: Kaçar (devam oyununa kapı açık)
+
+> Not: 58'de "final anında yüzünü tanıyor" seçildi, 61'de ise karakter bu kişiyi tanımıyor. Final anındaki fark ediş yüz yerine başka bir şeyle (belge, kolye, isim, DNA kaydı vb.) olabilir. Sonra netleştirilecek.
+
+## Bölüm 17: Ton ve anlatım
+65. Final anında bağı fark ediş: Hasta Sıfır yarı bilinçli bir anında söylüyor
+66. Genel ton: Dram
+67. Ana karakter konuşması: Çok az, kısa cümleler
+68. Kan ve şiddet: Yüksek
+
+## Bölüm 18: Oynanış temelleri
+69. Kamera: İzometrik (çapraz açı)
+70. Platform: Hepsi (önce tarayıcı, sonra bilgisayar ve telefon)
+71. Kontrol: Dokunmatik (telefonda sanal joystick)
+72. Oynanış dengesi: Dengeli (sakin keşif ve hikâye anları, ardından yoğun çatışmalar)
+
+## Bölüm 19: Silahlar
+73. Başlangıç silahı: Takım tüfeği (güçlü ama mermisi sınırlı)
+74. Bulunabilen silahlar: Pompalı tüfek, Makineli tüfek, Alev silahı
+75. Ek savaş araçları: Hiçbiri (bomba, yakın dövüş, tuzak, deneysel silah yok)
+76. Silah geliştirme: Evet, tesiste bulunan parçalarla (susturucu, dürbün, büyük şarjör vb.)
+
+## Bölüm 20: Hayatta kalma mekanikleri
+77. Can yenilenmesi: İkisi birden (az kısmı kendiliğinden, gerisi ilk yardım kitleriyle)
+78. Aşı mekaniği: Enfeksiyon ölçeri (ısırıldıkça dolar, dolarsa oyun biter, aşı dozlarıyla düşer)
+79. Envanter: Sınırlı çanta (ne taşınacağına karar vermek gerekiyor)
+80. Kayıt: Otomatik kayıt noktaları
+
+## Bölüm 21: Bölümler ve alanlar
+81. Bölüm sayısı: 9 ve üzeri (uzun bir macera)
+82. Alanlar: Yüzey ve giriş, Yaşam alanları, Güvenlik katı, Laboratuvarlar
+83. Ek alanlar: Denek kafesleri, Bakım ve enerji, Hastane / revir, Ana bilgisayar ve yönetim
+84. Tesis dışı: Sadece giriş (başta dağ yolu ve giriş, sonra hep yeraltında)
+
+## Bölüm 22: Anlatım ve yan karakterler
+85. Anlatım yolları: Belgeler ve notlar, Ses kayıtları, Hayatta kalanlarla diyalog (ara sahne yok)
+86. CIA ile iletişim: Ara ara, belirli terminallerden; CIA yalanlarını sürdürüyor
+87. Önemli yan karakter: Bilim insanı bir kadın (virüsü tanıyan, vicdan azabı çeken araştırmacı)
+88. Seçimlerin etkisi: Küçük etkiler (bazı karakterler yaşıyor ya da ölüyor ama son aynı)
+
+## Bölüm 23: Yan karakter, ara boss ve final
+89. Bilim insanı kadının rolü: Hasta Sıfır'ın doktoru (onu en iyi tanıyan kişi, sırrını biliyor)
+90. Bilim insanı kadının sonu: Oyuncunun seçimine bağlı (yaşar ya da ölür)
+91. Baş araştırmacının virüsü kendine enjekte etme sebebi: Delilik (projeye o kadar takıntılı ki kendini de deney yaptı)
+92. Oyunun sonu: Açık uçlu (Hasta Sıfır kaçtı, devam oyununa kapı aralık)
+
+## Bölüm 24: Görsel, ses, zorluk, dil
+93. Görsel tarz: Gerçekçi ve karanlık (soluk renkler, gölgeler, kan izleri)
+94. Ses ve müzik: Ortam sesleri ağırlıklı (uzaktan çığlıklar, damlayan su, vızıldayan lambalar; müzik az)
+95. Zorluk: Tek seviye
+96. Dil: Türkçe ve İngilizce, ayarlardan seçilebilir
+
+## Bölüm 25: İsimler
+97. Ana karakter: Nathan Cross
+98. Bilim insanı kadın: Dr. Claire Moreau
+99. Şirket: Northline Pharmaceuticals
+100. Oyunun adı: Black Montana
+
+## Açık kalan sorular
+- 62. Hasta Sıfır (karakterin tanımadığı aile üyesi) tesise nasıl düştü?
+- 63. CIA bu aile bağını biliyor muydu?
