@@ -235,3 +235,40 @@ Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik,
 151. Ölüm ekranı: Sade (ekran kararır, "Son kayıttan devam" ve "Ana menü")
 152. Belge okuma: Nathan'ın askeri cihaz ekranında düz metin olarak
 153. Hayatta kalanlarla diyalog: Seçmeli diyalog (alt kutuda isim, portre ve Nathan'ın cevap seçenekleri)
+
+## Hayatta kalan gruplar
+154. Grup sayısı: Her katta bir grup
+155. Gruplar: Bilim insanları (laboratuvarda barikat), Güvenlik görevlileri (cephanelikte, sert ve disiplinli), Kaçan denekler (personele kin besliyorlar), Teknisyenler (bakım katında jeneratörleri ayakta tutuyorlar)
+156. Ek gruplar: Yağmacılar (diğerlerini soyan tehlikeli grup), Tarikat (virüse tapan, enfekteleri "kurtulmuş" sayan grup)
+157. Gruplar arası ilişki: Bazıları birbirine düşman, Nathan taraf seçebilir
+158. Eklenen gruplar: İlk temizlik ekibi (salgının ilk günü gönderilip içeride kalan askerler), Northline yöneticileri (yönetim katında saklanan, sırları bilen)
+   → Toplam 8 grup: Bilim insanları, Güvenlik görevlileri, Kaçan denekler, Teknisyenler, Yağmacılar, Tarikat, İlk temizlik ekibi, Northline yöneticileri
+159. Düşmanlıklar: Denekler vs Güvenlik, Yağmacılar vs herkes, Tarikat vs Bilim insanları, Denekler vs Bilim insanları
+160. Taraf seçmenin etkisi: Hepsi (karşı grup düşmanlaşır, fiyatlar değişir, kimin hayatta kalacağı değişir)
+161. Yağmacılar ve tarikat: Oyuncunun seçimine göre (karşı çıkarsa saldırırlar, anlaşırsa barışçıl kalırlar)
+
+## Para birimi
+162. Para birimi: Tesis kredisi ("Northline Kredisi", personel kartlarına yüklenen)
+163. Kazanma yolları: Arayarak bulma, Yan görevler, Eşya satarak, Enfekte öldürerek (düşen kartlardan)
+164. Çantada yer: Hayır, ayrı sayaç
+165. Ölünce: Para kaybedilmez, son kayıttaki para ile devam
+
+## Satıcılar
+166. Satıcılar: Hepsi (her grubun satıcısı, tesisin kredili otomatları ve katlar arasında dolaşan gizemli bir gezgin tüccar)
+167. Satılanlar: Mermi ve özel mermi, İyileştirme (sargı, ilk yardım kiti, pil), Silah ve eklenti (dürbün, susturucu, hurda), Çanta ve bilgi (büyük çanta, kat haritası, şifre ipucu)
+168. Aşı satışı: Hayır, aşı sadece laboratuvarlarda bulunur
+169. Pazarlık: Seçmeli diyalogla indirim istenebilir; başarısız olursa fiyat artar
+170. Gezgin tüccar: Gizemli bir yabancı (kimse onu tanımıyor, enfekteler ona dokunmuyor gibi)
+171. Satıcılar eşya alır mı: Her şeyi alırlar
+172. Hazine eşyaları: Evet (saat, yüzük, altın kolye gibi sadece satmak için eşyalar)
+173. Yan görevler: Kurtarma, Malzeme getirme, Temizleme, Haber taşıma
+
+## Güvenli bölgeler
+174. Konum: İkisi birden (grup sığınakları + aralarda küçük kilitli güvenli odalar)
+175. İçerik: Kayıt noktası + depo, Satıcı / otomat, CIA terminali, Dinlenme (yatakta dinlenince can kısmen yenilenir)
+176. Güvenlik: Tamamen güvenli, içeride asla saldırı olmaz
+177. Atmosfer: Gruba göre (her sığınak kendi grubunun karakterini yansıtır)
+178. Düşman grubun sığınağı: Düşmanlık sığınağa taşınmaz; sığınaklar her zaman açık, düşmanlık sadece dışarıda
+179. Küçük güvenli odaların tanınması: Hepsi (kapıda yeşil acil ışık, hayatta kalanların boyayla çizdiği işaret, mini haritada simge)
+180. Kovalanırken: Çatışmada giriş yok; yakında enfekte varken kapı açılmaz, önce onları atlatmak gerekir
+181. Kat başına güvenli bölge: 2 (grup sığınağı + 1 küçük oda)
