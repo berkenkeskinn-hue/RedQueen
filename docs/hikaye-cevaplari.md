@@ -308,3 +308,13 @@ Semt listesi (önceki alan seçimlerinden, 10 semt):
 197. Önceki başarısız ekiplerin izleri: Farklı yıllara ait asker cesetleri, kırık telsizler, bırakılmış silahlar
 
 Not: "İlk temizlik ekibi" grubu (158) artık 10 yıldır içeride yaşayan askerler anlamına geliyor.
+
+## Yan görevler
+198. Sayı: 40+
+199. Kaynak: Hayatta kalan gruplar, Bulunan belgeler, Gezgin tüccar, CIA terminali
+200. Ödül: Northline Kredisi, Eşya ve silah, Grup ilişkisi, Hikâye (belgeler, ses kayıtları, sırlar)
+201. Ton: Dramatik (ana hikâye gibi ağır, kayıplar ve zor seçimler)
+202. Seçimler: Bazılarında (önemli görevlerde seçim var, diğerleri düz)
+203. Başarısızlık: Sadece oyuncunun seçimiyle; zaman baskısı yok
+204. Görev zincirleri: Birkaç zincir (bazı görevler birbirine bağlı, çoğu tek başına)
+205. CIA'nın gizli emirleri: Karanlık emirler (bir tanığı susturmak, belge yok etmek gibi); Nathan reddedebilir
