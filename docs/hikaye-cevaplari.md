@@ -45,7 +45,7 @@
 ## Bölüm 7: Tesis
 25. Bölge: Montana dağları
 26. Dış görünüm: Yeraltı kompleksi (yüzeyde küçük bina, asıl tesis katlarca aşağıda)
-27. Terk edileli: Birkaç hafta (her şey yeni olmuş)
+27. Terk edileli: ~~Birkaç hafta~~ → DÜZELTME: Virüs tesise 10 yıl önce bulaşmış
 28. Dönem: Günümüz
 
 ## Bölüm 8: Tesisin geçmişi
@@ -296,3 +296,15 @@ Semt listesi (önceki alan seçimlerinden, 10 semt):
 8. Bakım ve enerji
 9. Hastane / revir
 10. Ana bilgisayar ve yönetim
+
+## Zaman çizelgesi: Salgın 10 yıl önce
+190. Hayatta kalanların 10 yılı: İkisi birden (seralarda üretim ve depolar + zaman zaman gelen gizli ikmal)
+191. Yeni nesil: Evet, yeraltında doğmuş, güneşi hiç görmemiş çocuklar ve gençler var
+192. Enfektelerin 10 yılı: Hepsi (virüs yaşlanmayı yavaşlatıyor ve az yiyerek yaşıyorlar; fare, hayvan ve birbirleriyle besleniyorlar; zayıflar öldü, kalanlar en dayanıklılar)
+193. CIA neden şimdi: 10 yıl boyunca gönderilen bütün ekipler geri dönmedi, Nathan son çare
+194. Tesisin durumu: Yıpranmış ama sağlam (toz, pas, çökmüş tavanlar; sistemlerin bir kısmı çalışıyor)
+195. Neden çıkamıyorlar: Çıkış mühürlü (yüzeye giden tek asansör dışarıdan kilitli, sadece CIA açabiliyor)
+196. Dr. Claire Moreau: 10 yıldır içeride, salgından beri Hasta Sıfır'ı izliyor ve notlar tutuyor
+197. Önceki başarısız ekiplerin izleri: Farklı yıllara ait asker cesetleri, kırık telsizler, bırakılmış silahlar
+
+Not: "İlk temizlik ekibi" grubu (158) artık 10 yıldır içeride yaşayan askerler anlamına geliyor.
