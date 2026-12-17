@@ -78,7 +78,7 @@
 47. Oyuncuyu fark etme: Görerek
 48. Kapılar: Normal kapıları açabilirler, sadece kilitli kapılar güvenli
 
-Toplam enfekte türü (7): Enfekte personel, Çığlıkçı, Zırhlı güvenlik, Vahşi / Denek, Pusucu, Bekçi köpeği, Deney maymunu
+~~Toplam enfekte türü (7): ... Pusucu, ... Deney maymunu~~ → DÜZELTME (216-217): Pusucu ve deney maymunu çıkarıldı. Güncel liste için aşağıdaki 'Enfekteler (detay)' bölümüne bakın.
 
 ## Bölüm 13: Boss'lar
 49. Boss sayısı: 2-3 boss (ara boss'lar ve final)
@@ -318,3 +318,23 @@ Not: "İlk temizlik ekibi" grubu (158) artık 10 yıldır içeride yaşayan aske
 203. Başarısızlık: Sadece oyuncunun seçimiyle; zaman baskısı yok
 204. Görev zincirleri: Birkaç zincir (bazı görevler birbirine bağlı, çoğu tek başına)
 205. CIA'nın gizli emirleri: Karanlık emirler (bir tanığı susturmak, belge yok etmek gibi); Nathan reddedebilir
+
+## Enfekteler (detay)
+206. Öldürme: Her yerden vurulabilir, yeterince hasar alınca ölür
+207. Yeniden doğma: Hayır, temizlenen alan temiz kalır; açık dünya yavaş yavaş güvenli hale gelir
+208. Gün/gece: Evet, tesisin ışık sistemi yapay gün ve gece taklit ediyor; gece enfekteler daha aktif
+209. Oyuncuyu görmediğinde: Karışık (amaçsız dolaşma, eski hayatını tekrarlama ve mırıldanma, köşede kıvrılıp titreme)
+210. Kalabalık: Tek tek (yalnız avcılar, aynı anda 1-3 enfekte)
+211. Saldırı şekli: Isırma
+212. Vurulunca: Durmadan gelir, öfkeleri acıyı bastırıyor
+213. İnsanlık kırıntıları: Hepsi (mırıldanmalar; belgelerde adı geçen kişilerin enfekte hali bulunabiliyor; çok nadiren biri bir an duraksayıp Nathan'a insan gibi bakıyor)
+214. Isırık etkisi: Hem canı azaltır hem enfeksiyon ölçerini yükseltir
+215. ~~Çığlıkçı: Yakındaki 2-3 enfekteyi çeker~~ → iptal (bkz. 221, tek tür)
+216. Pusucu: Oyundan çıkarıldı
+217. Hayvanlar: Sadece bekçi köpeği; deney maymunu çıkarıldı
+
+218-221. DÜZELTME: Oyunda SADECE TEK ENFEKTE TÜRÜ var: normal enfekte ("zombi gibi").
+   - Çığlıkçı, zırhlı güvenlik, vahşi / denek, pusucu, bekçi köpeği ve deney maymunu oyundan çıkarıldı. (41-46 ve 215 artık geçersiz.)
+   - Hiç enfekte hayvan yok.
+   - Tek türün özellikleri önceki cevaplardan: hızlı, öfkeli ve saldırgan; yaşıyorlar; görünüşleri bozulmuş; yalnız avcı, aynı anda 1-3 tane; görerek fark ediyorlar; normal kapıları açabiliyorlar; sadece ısırıyor (can + enfeksiyon); vurulunca durmadan geliyorlar; her yerden vurulabilir; yeniden doğmuyorlar; gece daha aktifler; insanlık kırıntıları (mırıldanma, tanınan kişiler, nadir duraksama).
+   - Boss'lar (baş araştırmacı ve Hasta Sıfır) ayrı olarak duruyor.
