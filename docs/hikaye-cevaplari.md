@@ -338,3 +338,4 @@ Not: "İlk temizlik ekibi" grubu (158) artık 10 yıldır içeride yaşayan aske
    - Hiç enfekte hayvan yok.
    - Tek türün özellikleri önceki cevaplardan: hızlı, öfkeli ve saldırgan; yaşıyorlar; görünüşleri bozulmuş; yalnız avcı, aynı anda 1-3 tane; görerek fark ediyorlar; normal kapıları açabiliyorlar; sadece ısırıyor (can + enfeksiyon); vurulunca durmadan geliyorlar; her yerden vurulabilir; yeniden doğmuyorlar; gece daha aktifler; insanlık kırıntıları (mırıldanma, tanınan kişiler, nadir duraksama).
    - Boss'lar (baş araştırmacı ve Hasta Sıfır) ayrı olarak duruyor.
+222. Görsel çeşitlilik: Davranış tek tür ve aynı kalıyor; ama enfekteler kıyafetleriyle farklılaşıyor (önlüklü bilim insanı, üniformalı güvenlik görevlisi, tulumlu teknisyen, eski CIA askeri vb.). Bulunduğu semte göre kıyafetler değişir.
