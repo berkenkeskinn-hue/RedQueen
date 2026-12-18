@@ -116,7 +116,6 @@ export function buildWorld(scene, quality) {
     blob(30, 31, 7, '255,0,0', 0.85);   // giriş önü
     blob(10, 36, 6, '255,0,0', 0.7);    // kulübe
     blob(42, 55, 5, '255,0,0', 0.6);    // kamyon
-    blob(35, 53, 3, '255,0,0', 0.6);    // ceset
     // yol (yeşil kanal)
     for (let i = 0; i < 500; i++) { const z = 27 + (i / 500) * 75; blob(roadX(z) + (rnd() - 0.5) * 0.8, z, 3.2 + rnd() * 0.8, '0,255,0', 0.18); }
     // teker izleri (mavi kanal)
@@ -328,8 +327,6 @@ export function buildWorld(scene, quality) {
       const body = makeCorpse('nathan', quality, 1);
       body.rotation.y = 2.4;
       g.add(body);
-      g.add(bloodDecal(0, 0.3, 2.6, 0.4, 17, false));
-      g.add(bloodDecal(-1.4, 1.6, 1.6, 2.2, 41, true));
     } else if (s.kind === 'cabinet') {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2, 0.6), [mat.metal, mat.metal, mat.metal, mat.metal, lockerMat, lockerMat]);
       m.position.y = 1;
@@ -373,7 +370,7 @@ export function buildWorld(scene, quality) {
     m.receiveShadow = true;
     return m;
   }
-  for (const [x, z, sz, r, sd, tr] of [[29, 33, 2.2, 0.3, 7, 0], [31.5, 35, 1.6, 0.9, 99, 1], [22, 18, 2, 0.2, 5, 0], [18, 14, 1.6, 1.4, 61, 1], [6, 15, 1.4, 0.5, 23, 0], [48, 40, 1.5, 2.0, 81, 1]]) scene.add(bloodDecal(x, z, sz, r, sd, tr));
+  for (const [x, z, sz, r, sd, tr] of [[22, 18, 2, 0.2, 5, 0], [18, 14, 1.6, 1.4, 61, 1], [6, 15, 1.4, 0.5, 23, 0], [29, 22, 1.5, 1.2, 99, 1]]) scene.add(bloodDecal(x, z, sz, r, sd, tr));
 
   // --- Dış alan süslemeleri (çarpışmasız ya da küçük kutulu)
   const solidProp = (o, pad = 0) => { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); world.props.push({ x0: b.min.x - pad, z0: b.min.z - pad, x1: b.max.x + pad, z1: b.max.z + pad, mesh: o }); };

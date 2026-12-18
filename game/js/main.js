@@ -394,6 +394,7 @@ function alertInfected(e) {
   if (!e.hesitated && d > 5 && Math.random() < 0.25) { e.hesitated = true; e.hes = 1.1; ui.bubble(e.id, '...?', 1.2, true); }
 }
 
+const INSIDE_Z = 13 * TILE - 0.5; // ana giriş eşiği
 function updateInfected(dt) {
   let chasing = 0;
   const lit = G.f.power;
@@ -403,7 +404,9 @@ function updateInfected(dt) {
     // görüş
     const sightR = (lit ? 15 : 11) + (G.p.light && G.p.battery > 0 ? 3 : 0);
     let sees = false;
-    if (d < sightR) {
+    // enfekteler tesisin dışına çıkmaz ve dışarıdaki oyuncuyu kovalamaz
+    const pOut = G.p.z > INSIDE_Z + 0.6;
+    if (d < sightR && !pOut) {
       const fa = [-Math.sin(e.facing), -Math.cos(e.facing)];
       const dot = (dx * fa[0] + dz * fa[1]) / (d || 1);
       const inFov = d < 3.5 || dot > -0.2 || e.state === 'chase';
@@ -431,7 +434,7 @@ function updateInfected(dt) {
           const wx = tx * TILE + TILE / 2 - e.x, wz = ty * TILE + TILE / 2 - e.z, wd = Math.hypot(wx, wz);
           if (wd < 0.4) e.path.shift(); else { mx = wx / wd; mz = wz / wd; }
         }
-        if (e.lostT > 8) { e.state = 'idle'; e.idle = 'wander'; e.path = null; }
+        if (e.lostT > (pOut ? 3 : 8)) { e.state = 'idle'; e.idle = 'wander'; e.path = null; }
       }
       sp = I_SPEED;
       // atılma ve ısırma
@@ -467,6 +470,7 @@ function updateInfected(dt) {
     if (ml > 0.01 && sp > 0) {
       const before = [e.x, e.z];
       [e.x, e.z] = moveCircle(world, e.x, e.z, mx / ml * sp * dt, mz / ml * sp * dt, 0.35);
+      if (e.z > INSIDE_Z) { e.z = INSIDE_Z; if (e.state === 'idle') e.wanderT = 0; }
       e.speedNow = Math.hypot(e.x - before[0], e.z - before[1]) / dt;
       if (e.state === 'idle' && e.speedNow < 0.2) e.wanderT = 0;
       faceTo(e, e.state === 'chase' && sees ? dx : mx, e.state === 'chase' && sees ? dz : mz, dt);
