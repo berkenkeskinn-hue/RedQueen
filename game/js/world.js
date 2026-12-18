@@ -1,8 +1,8 @@
 // Haritadan 3D sahneyi kurar: dokulu zemin, beton duvarlar, kapılar, gerçek eşyalar, ışıklar, kar.
 import * as THREE from 'three';
-import { MAP, TILE, PROPS, SEARCH, LOCKS } from './data.js';
-import { A, tex } from './assets.js';
-import { makeCorpse } from './chars.js';
+import { MAP, TILE, PROPS, SEARCH, LOCKS } from './data.js?v=7';
+import { A, tex } from './assets.js?v=7';
+import { makeCorpse } from './chars.js?v=7';
 
 export const W = MAP[0].length, H = MAP.length;
 export const tileAt = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 'R' : MAP[y][x];

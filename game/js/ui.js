@@ -1,9 +1,9 @@
 // Arayüz: HUD, balonlar, mini harita, menüler, çanta, arşiv, tuş takımı, diyalog, depo.
 import * as THREE from 'three';
-import { ITEMS, KEYS, DOCS, COLLECTIONS, COLL_ITEMS, TILE } from './data.js';
-import { tileAt, W, H } from './world.js';
-import { t, L } from './i18n.js';
-import { sfx } from './audio.js';
+import { ITEMS, KEYS, DOCS, COLLECTIONS, COLL_ITEMS, TILE } from './data.js?v=7';
+import { tileAt, W, H } from './world.js?v=7';
+import { t, L } from './i18n.js?v=7';
+import { sfx } from './audio.js?v=7';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

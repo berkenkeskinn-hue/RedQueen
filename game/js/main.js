@@ -1,17 +1,17 @@
 // Black Montana — Semt 1: Yüzey ve Giriş. Oyun çekirdeği.
 import * as THREE from 'three';
-import { TILE, START, SEARCH, INTERACT, ITEMS, KEYS, DOCS, ZONES, INFECTED, COLL_ITEMS, COLLECTIONS } from './data.js';
-import { buildWorld, tileAt, moveCircle, rayWall, lineOfSight, findPath, hitsWorld, W, H } from './world.js';
-import { makePlayer, makeInfected, animInfected, animPlayer } from './chars.js';
-import { loadAssets } from './assets.js';
+import { TILE, START, SEARCH, INTERACT, ITEMS, KEYS, DOCS, ZONES, INFECTED, COLL_ITEMS, COLLECTIONS } from './data.js?v=7';
+import { buildWorld, tileAt, moveCircle, rayWall, lineOfSight, findPath, hitsWorld, W, H } from './world.js?v=7';
+import { makePlayer, makeInfected, animInfected, animPlayer } from './chars.js?v=7';
+import { loadAssets } from './assets.js?v=7';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { input, initInput } from './input.js';
-import { initAudio, sfx, setAmbience, setVolume } from './audio.js';
-import { t, L, LINES, MUTTER, setLang, getLang } from './i18n.js';
-import { initUI, ui } from './ui.js';
+import { input, initInput } from './input.js?v=7';
+import { initAudio, sfx, setAmbience, setVolume } from './audio.js?v=7';
+import { t, L, LINES, MUTTER, setLang, getLang } from './i18n.js?v=7';
+import { initUI, ui } from './ui.js?v=7';
 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'blackmontana_save_v1';
@@ -142,7 +142,7 @@ function startGame(save) {
   for (const d of INFECTED) {
     const e = { ...d, x: d.x * TILE, z: d.y * TILE, hp: 100, state: 'idle', dead: !!G.f.dead[d.id], seed: Math.random() * 10,
       speedNow: 0, bite: 0, lunge: 0, path: null, pathT: 0, lostT: 0, wander: null, wanderT: 0, mutterT: 3 + Math.random() * 6, facing: Math.random() * 6.28, hesitated: false, hes: 0 };
-    if (e.dead) { const dd = G.f.dead[d.id]; e.x = dd.x; e.z = dd.z; e.fall = 1; }
+    if (e.dead) { const dd = G.f.dead[d.id]; dd.z = Math.min(dd.z, INSIDE_Z); e.x = dd.x; e.z = dd.z; e.fall = 1; } // eski kayıtlarda dışarıda ölenler içeri alınır
     e.mesh = makeInfected(d.look, settings.quality);
     e.mesh.position.set(e.x, 0, e.z);
     e.mesh.rotation.y = e.facing;
@@ -241,6 +241,7 @@ function die(byInfection) {
 // ---------- Kan
 const bloodMat = new THREE.MeshBasicMaterial({ color: 0x3d0505, transparent: true, opacity: 0.9, depthWrite: false });
 function bloodPool(x, z, r) {
+  if (z > 13 * TILE) return; // dışarıda kan yok
   const m = new THREE.Mesh(new THREE.CircleGeometry(r * (0.7 + Math.random() * 0.5), 14), bloodMat);
   m.rotation.x = -Math.PI / 2;
   m.position.set(x + (Math.random() - 0.5) * 0.3, 0.035 + Math.random() * 0.01, z + (Math.random() - 0.5) * 0.3);
@@ -248,6 +249,7 @@ function bloodPool(x, z, r) {
   scene.add(m);
 }
 function bloodBurst(x, y, z, n) {
+  if (z > 13 * TILE) return;
   const parts = bloodPts.userData.parts;
   for (let i = 0; i < n; i++) {
     if (parts.length > 150) parts.shift();

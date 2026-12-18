@@ -1,7 +1,7 @@
 // Kendi yonttuğumuz karakterler: önceden pişirilmiş geometri + iskelet + prosedürel animasyon.
 // Karakter yerelde +z'ye bakar; dışarıya verilen grup oyunun kuralına göre -z'ye bakar.
 import * as THREE from 'three';
-import { A } from './assets.js';
+import { A } from './assets.js?v=7';
 
 const JOINTS = {
   hips: [0, 0.98, 0], spine: [0, 1.14, 0], chest: [0, 1.32, 0], neck: [0, 1.52, 0.0], head: [0, 1.61, 0.01], top: [0, 1.83, 0.01],
